@@ -1,0 +1,48 @@
+# Blueprint de despliegue en Render (servicio web unico FastAPI + estaticos)
+# VERIFICAR limites vigentes de la capa gratuita de Render antes de desplegar:
+# - Suspension automatica tras ~15 min sin trafico (cold start ~1 min)
+# - Cuota mensual compartida de 750 horas de instancia
+services:
+  - type: web
+    name: korafin
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_NAME
+        value: KoraFin
+      - key: APP_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "false"
+      - key: TIMEZONE
+        value: America/Bogota
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
+      - key: REGISTRATION_MODE
+        value: allowlist
+      - key: SUPABASE_JWT_ALGORITHMS
+        value: ES256,RS256
+      - key: SUPABASE_JWT_AUDIENCE
+        value: authenticated
+      - key: RATE_LIMIT_STORAGE_URI
+        value: memory://
+      - key: AUDIT_HASH_SALT
+        generateValue: true
+      # Definir manualmente en el panel de Render (nunca en Git):
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: ALLOWLIST_EMAILS
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

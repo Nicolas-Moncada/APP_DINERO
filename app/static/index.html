@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141A26">
+  <meta name="description" content="KoraFin: finanzas personales para Colombia en COP con escaner IA y seguridad bancaria.">
+  <title>KoraFin · Finanzas Personales</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/static/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/glass.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+</head>
+<body class="is-auth-view">
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-grain"></div>
+  </div>
+
+  <main class="app-shell" id="app-root">
+    <!-- Barra superior con mosaico azul de marca (Capa blur 1) -->
+    <header class="glass-surface topbar">
+      <div class="topbar-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-shield-check"></use></svg>
+        </span>
+        <div>
+          <h1 class="brand-title">KoraFin</h1>
+          <p class="brand-subtitle" id="header-subtitle">COP · America/Bogota</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btn-privacy" aria-label="Alternar modo privado" title="Modo privado">
+          <svg class="icon"><use id="icon-privacy-use" href="/static/vendor/lucide-sprite.svg#icon-eye"></use></svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-theme" aria-label="Cambiar tema" title="Tema claro/oscuro/auto">
+          <svg class="icon"><use id="icon-theme-use" href="/static/vendor/lucide-sprite.svg#icon-laptop"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Banners de estado -->
+    <div id="banner-stack" class="banner-stack" aria-live="polite"></div>
+
+    <!-- Vista de bienvenida / Onboarding 3 pasos + Login Google PKCE -->
+    <section id="view-auth" class="glass-surface welcome-card hidden" aria-label="Inicio de sesion">
+      <img src="/static/assets/welcome-hero.svg" alt="" class="welcome-hero-art" aria-hidden="true">
+      <div>
+        <h2 class="welcome-hero-title">Tus finanzas en Colombia, bajo control</h2>
+        <p class="brand-subtitle">
+          Registra gastos en COP, escanea tirillas y pantallazos Nequi con IA segura y protege tus datos.
+        </p>
+      </div>
+
+      <!-- Onboarding interactivo de 3 pasos -->
+      <div class="soft-raised onboarding-box" id="onboarding-box">
+        <h3 class="onboarding-slide-title" id="onboarding-title">1. Control inmediato en COP</h3>
+        <p class="brand-subtitle" id="onboarding-desc">
+          Visualiza tu disponible real del mes, gastos hormiga y alertas al 80% antes de pasarte.
+        </p>
+        <div class="onboarding-controls">
+          <div class="onboarding-dots" role="tablist" aria-label="Pasos de bienvenida">
+            <button type="button" class="onboarding-dot is-active" data-step="0" aria-label="Paso 1"></button>
+            <button type="button" class="onboarding-dot" data-step="1" aria-label="Paso 2"></button>
+            <button type="button" class="onboarding-dot" data-step="2" aria-label="Paso 3"></button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-onboarding-next">Siguiente</button>
+        </div>
+      </div>
+
+      <label class="soft-inset consent-box">
+        <input type="checkbox" class="consent-checkbox" id="chk-habeas-data">
+        <span>
+          Autorizo el tratamiento de mis datos personales y comprobantes conforme a la
+          <strong>Ley 1581 de 2012 (Habeas Data)</strong> para uso exclusivo dentro de KoraFin.
+        </span>
+      </label>
+
+      <button type="button" class="btn btn-primary btn-block" id="btn-google-login">
+        <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-shield-check"></use></svg>
+        <span>Continuar con Google</span>
+      </button>
+
+      <p class="brand-subtitle" id="auth-mode-note"></p>
+    </section>
+
+    <!-- Vista autenticada -->
+    <section id="view-authenticated" class="hidden" aria-label="Contenido principal">
+      <div class="ptr-indicator" id="ptr-indicator" aria-live="polite"></div>
+
+      <!-- Pestana Inicio: Desktop split a partir de 768px -->
+      <div id="tab-inicio" class="form-grid desktop-split">
+        <div id="dashboard-hero-slot" class="form-grid"></div>
+
+        <article class="soft-surface section-card">
+          <div class="category-carousel" id="category-carousel" role="tablist" aria-label="Filtrar por categoria"></div>
+          <div class="section-header">
+            <h2 class="section-title">Movimientos recientes</h2>
+            <button type="button" class="icon-btn" id="btn-refresh" aria-label="Actualizar gastos" title="Actualizar">
+              <svg class="icon icon-sm"><use href="/static/vendor/lucide-sprite.svg#icon-refresh-cw"></use></svg>
+            </button>
+          </div>
+          <div id="expenses-container" class="expense-list" aria-live="polite"></div>
+        </article>
+      </div>
+
+      <!-- Pestana Mercado (Modulo B) -->
+      <div id="tab-mercado" class="form-grid hidden"></div>
+
+      <!-- Pestana Categorias y Analitica (Modulo D) -->
+      <div id="tab-categorias" class="form-grid hidden"></div>
+
+      <!-- Pestana Cuenta y Seguridad -->
+      <div id="tab-cuenta" class="soft-surface section-card hidden">
+        <h2 class="section-title">Cuenta, privacidad y Habeas Data</h2>
+        <div class="soft-raised section-card">
+          <div class="field-label">Sesion activa</div>
+          <div id="account-email" class="expense-merchant">-</div>
+          <div class="expense-sub" id="account-policy">Cierre automatico por inactividad: 15 min</div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block" id="btn-export-excel">
+          <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-download"></use></svg>
+          <span>Exportar reporte mensual (.xlsx)</span>
+        </button>
+
+        <button type="button" class="btn btn-ghost btn-block" id="btn-export-json">
+          <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-file-text"></use></svg>
+          <span>Exportar mis datos (Habeas Data JSON)</span>
+        </button>
+
+        <button type="button" class="btn btn-ghost btn-block" id="btn-logout-local">
+          <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-log-out"></use></svg>
+          <span>Cerrar sesion</span>
+        </button>
+        <button type="button" class="btn btn-danger btn-block" id="btn-logout-all">
+          <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-shield-alert"></use></svg>
+          <span>Cerrar sesion en todos los dispositivos</span>
+        </button>
+        <button type="button" class="btn btn-danger btn-block" id="btn-delete-account">
+          <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-trash-2"></use></svg>
+          <span>Eliminar mi cuenta permanentemente</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Glass Dock oscuro con mosaico activo en degradado azul (Capa blur 3) -->
+  <nav class="dock-wrapper hidden" id="dock-nav" aria-label="Navegacion principal">
+    <div class="glass-surface glass-dock">
+      <div class="dock-indicator" id="dock-indicator" aria-hidden="true"></div>
+
+      <button type="button" class="dock-tab is-active" data-tab="inicio">
+        <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-home"></use></svg>
+        <span>Inicio</span>
+      </button>
+
+      <button type="button" class="dock-tab" data-tab="mercado">
+        <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-shopping-cart"></use></svg>
+        <span>Mercado</span>
+      </button>
+
+      <div class="fab-slot">
+        <button type="button" class="fab-main" id="btn-fab" aria-expanded="false" aria-controls="fab-radial" aria-label="Registrar gasto o escanear">
+          <svg class="icon icon-lg"><use href="/static/vendor/lucide-sprite.svg#icon-plus"></use></svg>
+        </button>
+      </div>
+
+      <button type="button" class="dock-tab" data-tab="categorias">
+        <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-pie-chart"></use></svg>
+        <span>Categorias</span>
+      </button>
+
+      <button type="button" class="dock-tab" data-tab="cuenta">
+        <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-settings"></use></svg>
+        <span>Cuenta</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Menu radial del FAB -->
+  <div class="fab-backdrop hidden" id="fab-backdrop" aria-hidden="true"></div>
+  <div class="fab-radial hidden" id="fab-radial" role="menu" aria-label="Acciones rapidas">
+    <button type="button" class="radial-item" data-action="scan-factura" role="menuitem">
+      <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-camera"></use></svg>
+      <span>Escanear factura</span>
+    </button>
+    <button type="button" class="radial-item" data-action="scan-nequi" role="menuitem">
+      <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-smartphone"></use></svg>
+      <span>Pantallazo Nequi</span>
+    </button>
+    <button type="button" class="radial-item" data-action="quick-expense" role="menuitem">
+      <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-receipt"></use></svg>
+      <span>Gasto rapido</span>
+    </button>
+  </div>
+
+  <!-- Bottom Sheet arrastrable con fisica -->
+  <div class="sheet-backdrop hidden" id="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="glass-surface glass-sheet" id="sheet-panel">
+      <div class="sheet-handle" id="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="section-title" id="sheet-title">Detalle</h2>
+        <button type="button" class="icon-btn" id="btn-sheet-close" aria-label="Cerrar panel">
+          <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-x"></use></svg>
+        </button>
+      </div>
+      <div id="sheet-body" class="form-grid"></div>
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="/static/vendor/purify.min.js" defer></script>
+  <script src="/static/vendor/supabase.min.js" defer></script>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

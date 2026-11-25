@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KoraFin · Style Guide Visual</title>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/styleguide.css">
+</head>
+<body>
+  <!-- Maximo 2 cunas diagonales electricas en CSS puro -->
+  <div class="sg-wedge-bg" aria-hidden="true">
+    <div class="sg-wedge-primary"></div>
+    <div class="sg-wedge-secondary"></div>
+  </div>
+
+  <main class="sg-container">
+    <!-- Cabecera y selector de variante claro/oscuro -->
+    <header class="sg-glass sg-topbar">
+      <div class="sg-brand">
+        <span class="sg-logo-tile" aria-hidden="true">
+          <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-shield-check"></use></svg>
+        </span>
+        <div>
+          <h1 class="sg-title">KoraFin · Style Guide</h1>
+          <p class="sg-subtitle">Azul-pizarra + Cunas azul electrico + Cristal esmerilado + Soft UI</p>
+        </div>
+      </div>
+      <button type="button" class="sg-btn-secondary" id="sg-toggle-theme">
+        <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-sun"></use></svg>
+        <span id="sg-theme-label">Modo Oscuro (#141A26)</span>
+      </button>
+    </header>
+
+    <!-- 1. Paleta & Tokens -->
+    <section class="sg-glass sg-section" aria-labelledby="sec-colors">
+      <h2 class="sg-title" id="sec-colors">1. Paleta, Fondos y Estados Semánticos</h2>
+      <p class="sg-subtitle">
+        Azul electrico para marca y acciones; Esmeralda, Ambar y Rojo estrictamente para estados financieros.
+        Todo el texto cumple WCAG 2.2 AA (>= 4.5:1).
+      </p>
+
+      <div class="sg-grid-swatches">
+        <div class="sg-soft-card sg-swatch">
+          <div class="sg-swatch-chip swatch-canvas"></div>
+          <strong>Base Oscura</strong>
+          <span class="sg-subtitle">#141A26 -> #1C2434</span>
+        </div>
+        <div class="sg-soft-card sg-swatch">
+          <div class="sg-swatch-chip swatch-elevated"></div>
+          <strong>Superficie Soft UI</strong>
+          <span class="sg-subtitle">#222B3D (Claro #E9EEF7)</span>
+        </div>
+        <div class="sg-soft-card sg-swatch">
+          <div class="sg-swatch-chip swatch-wedge"></div>
+          <strong>Marca / Cuna Azul</strong>
+          <span class="sg-subtitle">#3BA6FF -> #1F5BFF -> #3B3FE0</span>
+        </div>
+        <div class="sg-soft-card sg-swatch">
+          <div class="sg-swatch-chip swatch-emerald"></div>
+          <strong>Estado: Ingreso / Ahorro</strong>
+          <span class="sg-subtitle">#10B981 (Mejor precio)</span>
+        </div>
+        <div class="sg-soft-card sg-swatch">
+          <div class="sg-swatch-chip swatch-amber"></div>
+          <strong>Estado: Aviso 80%</strong>
+          <span class="sg-subtitle">#F59E0B (Por revisar)</span>
+        </div>
+        <div class="sg-soft-card sg-swatch">
+          <div class="sg-swatch-chip swatch-danger"></div>
+          <strong>Estado: Excedido 100%</strong>
+          <span class="sg-subtitle">#EF4444 (Alerta critica)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Tipografia y Botones -->
+    <section class="sg-glass sg-section" aria-labelledby="sec-buttons">
+      <h2 class="sg-title" id="sec-buttons">2. Tipografia Tabular, Botones y Steppers</h2>
+      <div class="sg-grid-2">
+        <div class="sg-soft-card sg-section">
+          <span class="sg-label">Jerarquia tipografica (Plus Jakarta Sans)</span>
+          <div class="sg-title">Titulo blanco principal</div>
+          <p class="sg-subtitle">Texto secundario gris-azulado con contraste AA.</p>
+          <div class="sg-num-blue sg-title">$ 1.250.000 COP</div>
+          <span class="sg-subtitle tabular-nums">Cifras tabulares alineadas · 72% ejecutado</span>
+        </div>
+
+        <div class="sg-soft-card sg-section">
+          <span class="sg-label">Controles interactivos (>= 44 px tactil)</span>
+          <div class="sg-btn-row">
+            <button type="button" class="sg-btn-cta">
+              <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-check-circle-2"></use></svg>
+              <span>Guardar gasto</span>
+            </button>
+            <button type="button" class="sg-btn-secondary">Cancelar</button>
+            <button type="button" class="sg-btn-cta" disabled>Deshabilitado</button>
+          </div>
+          <div class="sg-btn-row">
+            <button type="button" class="sg-square-blue" aria-label="Volver atras">
+              <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-chevron-right"></use></svg>
+            </button>
+            <div class="sg-stepper-group" aria-label="Selector de cantidad">
+              <button type="button" class="sg-square-blue" id="sg-step-minus" aria-label="Restar">-</button>
+              <span class="tabular-nums sg-title" id="sg-stepper-qty">2</span>
+              <button type="button" class="sg-square-blue" id="sg-step-plus" aria-label="Sumar">+</button>
+            </div>
+            <span class="sg-badge-warn">
+              <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-alert-triangle"></use></svg>
+              <span>80% presupuesto</span>
+            </span>
+            <span class="sg-badge-danger">
+              <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-alert-triangle"></use></svg>
+              <span>Excedido</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Inputs Soft UI, Tabs Segmentadas y Mosaicos de Categorias -->
+    <section class="sg-glass sg-section" aria-labelledby="sec-inputs">
+      <h2 class="sg-title" id="sec-inputs">3. Inputs Hundidos, Tabs Segmentadas y Mosaicos</h2>
+      <div class="sg-grid-2">
+        <div class="sg-soft-card sg-section">
+          <div class="sg-input-group">
+            <label class="sg-label" for="sg-in-comercio">Comercio (relieve hundido)</label>
+            <input id="sg-in-comercio" type="text" class="sg-input" value="Tiendas D1 Chapinero">
+          </div>
+          <div class="sg-input-group">
+            <label class="sg-label" for="sg-in-monto">Monto por revisar (estado ambar)</label>
+            <input id="sg-in-monto" type="text" class="sg-input sg-input--warn tabular-nums" value="$ 32.400">
+          </div>
+        </div>
+
+        <div class="sg-soft-card sg-section">
+          <span class="sg-label">Tabs segmentadas hundidas</span>
+          <div class="sg-segmented" role="tablist" aria-label="Periodo">
+            <button type="button" class="sg-seg-btn is-active" role="tab" aria-selected="true">Semanal</button>
+            <button type="button" class="sg-seg-btn" role="tab" aria-selected="false">Mensual</button>
+            <button type="button" class="sg-seg-btn" role="tab" aria-selected="false">Anual</button>
+          </div>
+
+          <span class="sg-label">Mosaicos de categorias con relieve</span>
+          <div class="sg-tiles-row">
+            <button type="button" class="sg-cat-tile is-active">
+              <span class="sg-cat-box"><svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-shopping-cart"></use></svg></span>
+              <span>Mercado</span>
+            </button>
+            <button type="button" class="sg-cat-tile">
+              <span class="sg-cat-box"><svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-gamepad-2"></use></svg></span>
+              <span>Ocio</span>
+            </button>
+            <button type="button" class="sg-cat-tile">
+              <span class="sg-cat-box"><svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-paw-print"></use></svg></span>
+              <span>Mascotas</span>
+            </button>
+            <button type="button" class="sg-cat-tile">
+              <span class="sg-cat-box"><svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-graduation-cap"></use></svg></span>
+              <span>Estudio</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Adaptacion por Modulos (Tarjetas Apiladas y Elementos Salientes) -->
+    <section class="sg-section" aria-labelledby="sec-cards">
+      <h2 class="sg-title" id="sec-cards">4. Tarjetas KoraFin sobre Cuña Azul y Elementos Salientes</h2>
+
+      <div class="sg-grid-2">
+        <!-- Dashboard Hero sobre cuna azul -->
+        <article class="sg-wedge-local">
+          <span class="sg-label">Dashboard Hero sobre cuna</span>
+          <div class="sg-hero-split">
+            <div class="sg-ring">
+              <svg class="sg-ring-svg" viewBox="0 0 92 92" aria-hidden="true">
+                <circle class="sg-ring-track" cx="46" cy="46" r="38"></circle>
+                <circle class="sg-ring-fill" cx="46" cy="46" r="38"></circle>
+              </svg>
+            </div>
+            <div>
+              <div class="sg-subtitle">Te quedan</div>
+              <div class="sg-title tabular-nums">$ 1.250.000</div>
+              <div class="sg-num-blue">72% disponible · 8 dias</div>
+            </div>
+          </div>
+
+          <div class="sg-kpi-trio">
+            <div class="sg-soft-card sg-kpi-mini">
+              <span class="sg-label">Gastado</span>
+              <strong class="tabular-nums">$3.25M</strong>
+            </div>
+            <div class="sg-soft-card sg-kpi-mini">
+              <span class="sg-label">Disponible</span>
+              <strong class="sg-num-blue">$1.25M</strong>
+            </div>
+            <div class="sg-soft-card sg-kpi-mini">
+              <span class="sg-label">Semana</span>
+              <strong class="tabular-nums">$620K</strong>
+            </div>
+          </div>
+        </article>
+
+        <!-- Escaner con tirilla flotante + Tarjeta Mercado con foto saliente -->
+        <div class="sg-section">
+          <article class="sg-wedge-local sg-showcase-card">
+            <span class="sg-label">Escaner: tirilla flotante</span>
+            <div class="sg-floating-receipt">
+              <strong>SUPERMERCADO D1</strong>
+              <div class="sg-receipt-line"><span>Leche 1L</span><span>$4.500</span></div>
+              <div class="sg-receipt-line"><span>Huevos x12</span><span>$15.500</span></div>
+              <div class="sg-receipt-line"><strong>TOTAL</strong><strong>$24.000</strong></div>
+            </div>
+            <div class="sg-btn-row">
+              <button type="button" class="sg-btn-cta">Guardar gasto</button>
+            </div>
+          </article>
+
+          <article class="sg-soft-card sg-protruding-card">
+            <img src="/static/assets/canasta-demo.svg" alt="Canasta de mercado" class="sg-protruding-img">
+            <span class="sg-badge-best">Mejor precio</span>
+            <strong>Canasta familiar · Exito</strong>
+            <div class="sg-num-blue">$ 12.900 COP</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Barra Inferior Oscura (Dock) -->
+    <section class="sg-glass sg-section" aria-labelledby="sec-dock">
+      <h2 class="sg-title" id="sec-dock">5. Barra Inferior (Dock) con Mosaico Activo Azul</h2>
+      <nav class="sg-dock-preview" aria-label="Vista previa del dock inferior">
+        <button type="button" class="sg-dock-item is-active">
+          <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-home"></use></svg>
+          <span>Inicio</span>
+        </button>
+        <button type="button" class="sg-dock-item">
+          <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-shopping-cart"></use></svg>
+          <span>Mercado</span>
+        </button>
+        <button type="button" class="sg-dock-item">
+          <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-camera"></use></svg>
+          <span>Escanear</span>
+        </button>
+        <button type="button" class="sg-dock-item">
+          <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-pie-chart"></use></svg>
+          <span>Analitica</span>
+        </button>
+      </nav>
+    </section>
+  </main>
+
+  <script type="module" src="/static/js/styleguide.js"></script>
+</body>
+</html>

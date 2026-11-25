@@ -1,0 +1,60 @@
+# Dependabot configuration para KoraFin
+# Actualiza dependencias pip, GitHub Actions y Docker
+
+version: 2
+updates:
+  # Dependencias Python (requirements.txt y requirements-dev.txt)
+  - package-ecosystem: 'pip'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '06:00'
+      timezone: 'America/Bogota'
+    labels:
+      - 'dependencies'
+      - 'python'
+    allow:
+      - dependency-type: 'direct'
+      - dependency-type: 'indirect'
+    ignore:
+      # Ignorar actualizaciones mayores que requieran revisión manual
+      - dependency-name: '*'
+        update-type: 'version-update:semver-major'
+    commit-message:
+      prefix: 'deps(pip)'
+      include: 'scope'
+
+  # GitHub Actions (workflows)
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '06:00'
+      timezone: 'America/Bogota'
+    labels:
+      - 'dependencies'
+      - 'github-actions'
+    commit-message:
+      prefix: 'deps(actions)'
+      include: 'scope'
+
+  # Docker (Dockerfile base image)
+  - package-ecosystem: 'docker'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '06:00'
+      timezone: 'America/Bogota'
+    labels:
+      - 'dependencies'
+      - 'docker'
+    commit-message:
+      prefix: 'deps(docker)'
+      include: 'scope'
+    allow:
+      - dependency-type: 'direct'
+      - dependency-type: 'indirect'
+

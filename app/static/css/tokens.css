@@ -1,0 +1,257 @@
+/* ============================================================================
+ * KoraFin - Design Tokens v2 (Fuente Unica de Verdad)
+ * Azul-pizarra #141A26 -> #1C2434, superficies #222B3D,
+ * Azul electrico (#3BA6FF -> #1F5BFF -> #3B3FE0), Soft UI y Animacion Spring.
+ * ============================================================================ */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/static/vendor/fonts/plus-jakarta-sans-latin-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/static/vendor/fonts/plus-jakarta-sans-latin-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/static/vendor/fonts/plus-jakarta-sans-latin-700.woff2") format("woff2");
+}
+
+:root {
+  /* --- Marca Azul Electrico (acciones, cunas y mosaico activo) --- */
+  --brand-blue-start: #3BA6FF;
+  --brand-blue-mid: #1F5BFF;
+  --brand-blue-end: #3B3FE0;
+  --gradient-brand-wedge: linear-gradient(135deg, #3BA6FF 0%, #1F5BFF 48%, #3B3FE0 100%);
+  /* Calibrado para WCAG 2.2 AA (>= 4.5:1 con texto blanco) */
+  --gradient-cta: linear-gradient(135deg, #1E66FF 0%, #1F5BFF 52%, #3B3FE0 100%);
+  --gradient-tile-active: linear-gradient(145deg, #3BA6FF 0%, #1F5BFF 60%, #3B3FE0 100%);
+
+  /* --- Estados financieros UNICAMENTE (nunca decoracion) --- */
+  --state-emerald: #10B981;
+  --state-emerald-pill: linear-gradient(135deg, #059669 0%, #047857 100%);
+  --state-emerald-soft: rgba(16, 185, 129, 0.16);
+  --state-amber: #F59E0B;
+  --state-amber-soft: rgba(245, 158, 11, 0.16);
+  --state-danger: #EF4444;
+  --state-danger-soft: rgba(239, 68, 68, 0.18);
+
+  /* --- Tipografia --- */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-hero: clamp(1.75rem, 5vw, 2.35rem);
+
+  /* --- Espaciado --- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* --- Radios generosos (20-32 px tarjetas; 14-18 px controles/mosaicos) --- */
+  --radius-control: 14px;
+  --radius-sm: 14px;
+  --radius-tile: 18px;
+  --radius-md: 20px;
+  --radius-card: 24px;
+  --radius-lg: 24px;
+  --radius-hero: 28px;
+  --radius-sheet: 32px;
+  --radius-xl: 32px;
+  --radius-pill: 9999px;
+
+  /* --- Blur y capas GPU (maximo 3 capas con backdrop-filter simultaneas) --- */
+  --glass-blur: 16px;
+  --glass-saturate: 150%;
+
+  /* --- Areas seguras y ergonomia tactil --- */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --touch-target-min: 44px;
+
+  /* --- Sistema de animacion (120-400 ms, curva linear() spring, 40 ms stagger) --- */
+  --ease-spring: linear(
+    0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%,
+    1.017, 1.077, 1.102 24.3%, 1.093 27.2%, 1.011 38%, 0.985 45.7%,
+    1.002 65.4%, 1
+  );
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-instant: 120ms;
+  --dur-fast: 160ms;
+  --dur-base: 280ms;
+  --dur-slow: 400ms;
+  --duration-fast: var(--dur-fast);
+  --duration-base: var(--dur-base);
+  --duration-slow: var(--dur-slow);
+  --stagger-step: 40ms;
+
+  /* --- Z-index --- */
+  --z-backdrop: 0;
+  --z-base: 1;
+  --z-dock: 30;
+  --z-fab: 40;
+  --z-sheet: 50;
+  --z-toast: 60;
+
+  /* --- Modo Oscuro Principal (Azul-pizarra #141A26 -> #1C2434) --- */
+  color-scheme: dark;
+  --bg-canvas: #141A26;
+  --bg-canvas-end: #1C2434;
+  --bg-gradient: linear-gradient(160deg, #141A26 0%, #1C2434 100%);
+  --surface-elevated: #222B3D;
+  --surface-card: rgba(34, 43, 61, 0.92);
+  --surface-sunken: #121824;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #A8B6CC;
+  --text-muted: #99A9C2;
+  --text-accent-blue: #66BAFF;
+
+  --glass-bg: rgba(34, 43, 61, 0.64);
+  --glass-sub-bg: rgba(24, 32, 48, 0.78);
+  --glass-menu-bg: rgba(22, 29, 44, 0.95);
+  --glass-dock-bg: rgba(20, 26, 38, 0.88);
+  --glass-scrim: rgba(16, 22, 34, 0.56);
+  --glass-solid-fallback: #222B3D;
+
+  --glass-border-top: rgba(255, 255, 255, 0.24);
+  --glass-border-bottom: rgba(255, 255, 255, 0.09);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(4, 7, 14, 0.45);
+  --shadow-glass: 0 20px 44px -12px rgba(5, 8, 16, 0.68), 0 6px 16px rgba(5, 8, 16, 0.42);
+
+  /* Soft UI relieve doble */
+  --shadow-soft-raised: -3px -3px 8px rgba(255, 255, 255, 0.045),
+                        6px 8px 18px rgba(5, 8, 16, 0.62),
+                        inset 1px 1px 0 rgba(255, 255, 255, 0.09);
+  --shadow-soft-inset: inset 3px 4px 8px rgba(5, 8, 16, 0.75),
+                       inset -2px -2px 6px rgba(255, 255, 255, 0.045);
+  --shadow-cta-glow: 0 10px 26px rgba(31, 91, 255, 0.44),
+                     inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  --shadow-protruding: 0 18px 34px -8px rgba(4, 8, 18, 0.78);
+
+  --focus-ring: 0 0 0 3px rgba(59, 166, 255, 0.65);
+  --grain-opacity: 0.03;
+
+  /* Alias semanticos */
+  --color-emerald: var(--state-emerald);
+  --color-emerald-soft: var(--state-emerald-soft);
+  --color-amber: var(--state-amber);
+  --color-amber-soft: var(--state-amber-soft);
+  --color-danger: var(--state-danger);
+  --color-danger-soft: var(--state-danger-soft);
+  --color-indigo: var(--brand-blue-mid);
+  --color-indigo-soft: rgba(31, 91, 255, 0.18);
+  --color-cyan: var(--brand-blue-start);
+}
+
+/* --- Variante Modo Claro (#E9EEF7, cristal blanco, sombras suaves) --- */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #E9EEF7;
+  --bg-canvas-end: #F4F7FC;
+  --bg-gradient: linear-gradient(160deg, #E9EEF7 0%, #F4F7FC 100%);
+  --surface-elevated: #F5F8FE;
+  --surface-card: rgba(255, 255, 255, 0.94);
+  --surface-sunken: #DCE4F2;
+
+  --text-primary: #0F172A;
+  --text-secondary: #3E4C63;
+  --text-muted: #4B5B76;
+  --text-accent-blue: #1449C4;
+
+  --glass-bg: rgba(255, 255, 255, 0.80);
+  --glass-sub-bg: rgba(245, 248, 254, 0.90);
+  --glass-menu-bg: rgba(255, 255, 255, 0.96);
+  --glass-dock-bg: rgba(255, 255, 255, 0.90);
+  --glass-scrim: rgba(255, 255, 255, 0.74);
+  --glass-solid-fallback: #FFFFFF;
+
+  --glass-border-top: rgba(255, 255, 255, 0.96);
+  --glass-border-bottom: rgba(15, 23, 42, 0.09);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+  --shadow-glass: 0 16px 36px -10px rgba(30, 52, 94, 0.14), 0 4px 12px rgba(30, 52, 94, 0.06);
+
+  --shadow-soft-raised: -4px -4px 10px rgba(255, 255, 255, 0.88),
+                        5px 6px 14px rgba(30, 52, 94, 0.13),
+                        inset 1px 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-soft-inset: inset 3px 3px 7px rgba(30, 52, 94, 0.16),
+                       inset -2px -2px 6px rgba(255, 255, 255, 0.85);
+  --shadow-cta-glow: 0 10px 24px rgba(31, 91, 255, 0.28),
+                     inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  --shadow-protruding: 0 14px 28px -8px rgba(30, 52, 94, 0.22);
+
+  --focus-ring: 0 0 0 3px rgba(31, 91, 255, 0.45);
+  --grain-opacity: 0.025;
+  --color-indigo-soft: rgba(31, 91, 255, 0.12);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg-canvas: #E9EEF7;
+    --bg-canvas-end: #F4F7FC;
+    --bg-gradient: linear-gradient(160deg, #E9EEF7 0%, #F4F7FC 100%);
+    --surface-elevated: #F5F8FE;
+    --surface-card: rgba(255, 255, 255, 0.94);
+    --surface-sunken: #DCE4F2;
+
+    --text-primary: #0F172A;
+    --text-secondary: #3E4C63;
+    --text-muted: #4B5B76;
+    --text-accent-blue: #1449C4;
+
+    --glass-bg: rgba(255, 255, 255, 0.80);
+    --glass-sub-bg: rgba(245, 248, 254, 0.90);
+    --glass-menu-bg: rgba(255, 255, 255, 0.96);
+    --glass-dock-bg: rgba(255, 255, 255, 0.90);
+    --glass-scrim: rgba(255, 255, 255, 0.74);
+    --glass-solid-fallback: #FFFFFF;
+
+    --glass-border-top: rgba(255, 255, 255, 0.96);
+    --glass-border-bottom: rgba(15, 23, 42, 0.09);
+    --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+    --shadow-glass: 0 16px 36px -10px rgba(30, 52, 94, 0.14), 0 4px 12px rgba(30, 52, 94, 0.06);
+
+    --shadow-soft-raised: -4px -4px 10px rgba(255, 255, 255, 0.88),
+                          5px 6px 14px rgba(30, 52, 94, 0.13),
+                          inset 1px 1px 0 rgba(255, 255, 255, 0.95);
+    --shadow-soft-inset: inset 3px 3px 7px rgba(30, 52, 94, 0.16),
+                         inset -2px -2px 6px rgba(255, 255, 255, 0.85);
+    --shadow-cta-glow: 0 10px 24px rgba(31, 91, 255, 0.28),
+                       inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    --shadow-protruding: 0 14px 28px -8px rgba(30, 52, 94, 0.22);
+
+    --focus-ring: 0 0 0 3px rgba(31, 91, 255, 0.45);
+    --grain-opacity: 0.025;
+    --color-indigo-soft: rgba(31, 91, 255, 0.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ease-spring: ease-out;
+    --dur-instant: 1ms;
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+    --stagger-step: 0ms;
+  }
+}

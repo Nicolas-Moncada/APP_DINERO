@@ -1,0 +1,324 @@
+/* ============================================================================
+ * KoraFin - Sistema de Cristal, Cuñas Animadas y Soft UI v2
+ * Maximo 3 capas simultaneas con backdrop-filter (topbar/hero/dock o overlay).
+ * ============================================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-canvas);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  position: relative;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text-primary);
+  /* Transparente para dejar visibles las cunas diagonales de .ambient-backdrop */
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  padding-top: var(--safe-top);
+  padding-bottom: calc(var(--safe-bottom) + var(--space-8));
+}
+
+/* =========================================================================
+ * Fondo azul-pizarra con 2 cuñas electricas y grano sutil (GPU composited)
+ * ========================================================================= */
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg-gradient);
+}
+
+.ambient-backdrop::before {
+  content: "";
+  position: absolute;
+  top: -10%;
+  right: -14%;
+  width: 96vw;
+  max-width: 760px;
+  height: 58vh;
+  background: var(--gradient-brand-wedge);
+  clip-path: polygon(26% 0%, 100% 0%, 100% 100%, 0% 60%);
+  opacity: 0.9;
+  animation: kf-wedge-drift-a 22s ease-in-out infinite alternate;
+}
+
+.ambient-backdrop::after {
+  content: "";
+  position: absolute;
+  bottom: 2%;
+  left: -20%;
+  width: 82vw;
+  max-width: 600px;
+  height: 38vh;
+  background: var(--gradient-brand-wedge);
+  clip-path: polygon(0% 18%, 100% 74%, 66% 100%, 0% 100%);
+  opacity: 0.34;
+  animation: kf-wedge-drift-b 26s ease-in-out infinite alternate;
+}
+
+.ambient-grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("/static/assets/grain.svg");
+  background-repeat: repeat;
+  opacity: var(--grain-opacity);
+}
+
+@keyframes kf-wedge-drift-a {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-18px, 14px, 0) scale(1.03); }
+}
+
+@keyframes kf-wedge-drift-b {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(16px, -12px, 0) scale(1.04); }
+}
+
+/* Pausar animaciones pesadas cuando la pestana esta oculta o bajo prefers-reduced-motion */
+body.is-tab-hidden .ambient-backdrop::before,
+body.is-tab-hidden .ambient-backdrop::after,
+body.is-tab-hidden .fab-main,
+body.is-tab-hidden .budget-alert-banner--pulse {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-backdrop::before,
+  .ambient-backdrop::after {
+    animation: none;
+  }
+}
+
+/* =========================================================================
+ * Capas de Cristal (<= 3 simultaneas en movil) y Superficies Soft UI
+ * ========================================================================= */
+.glass-surface {
+  position: relative;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-inset), var(--shadow-glass);
+  border: 1px solid var(--glass-border-bottom);
+  transition: transform var(--dur-base) var(--ease-spring),
+              box-shadow var(--dur-base) var(--ease-smooth);
+}
+
+/* Borde especular superior brillante */
+.glass-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    180deg,
+    var(--glass-border-top) 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    var(--glass-border-bottom) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Al abrir sheet o FAB, desactivar blur de fondo para garantizar <= 2 capas activas */
+body.has-modal-open .app-shell .glass-surface,
+body.has-modal-open .glass-dock {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Tarjeta de seccion sin backdrop-filter (mantiene look cristalino con alto rendimiento GPU) */
+.soft-surface {
+  position: relative;
+  background: var(--surface-card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--glass-border-bottom);
+  box-shadow: var(--glass-inset), var(--shadow-glass);
+}
+
+/* Sub-superficie liviana Soft UI */
+.glass-subsurface {
+  background: var(--glass-sub-bg);
+  border: 1px solid var(--glass-border-bottom);
+  border-radius: var(--radius-md);
+}
+
+.soft-raised {
+  background: var(--surface-elevated);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border-bottom);
+  box-shadow: var(--shadow-soft-raised);
+}
+
+.soft-inset {
+  background: var(--surface-sunken);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--glass-border-bottom);
+  box-shadow: var(--shadow-soft-inset);
+}
+
+.glass-scrim {
+  background: var(--glass-scrim);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+/* Tarjeta hero con cuna diagonal electrica interna */
+.wedge-card {
+  position: relative;
+  border-radius: var(--radius-hero);
+  padding: var(--space-5);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border-bottom);
+  box-shadow: var(--glass-inset), var(--shadow-glass);
+  overflow: hidden;
+}
+
+.wedge-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-brand-wedge);
+  clip-path: polygon(54% 0%, 100% 0%, 100% 100%, 20% 100%);
+  opacity: 0.36;
+  pointer-events: none;
+}
+
+.wedge-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-surface,
+  .wedge-card {
+    background: var(--glass-solid-fallback);
+    border: 1px solid var(--glass-border-bottom);
+  }
+}
+
+/* =========================================================================
+ * Layout Responsive (320 px movil -> 768 px+ multi-columna)
+ * ========================================================================= */
+.app-shell {
+  position: relative;
+  z-index: var(--z-base);
+  width: min(100%, 480px);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) calc(var(--safe-bottom) + 6.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .app-shell {
+    width: min(100%, 960px);
+    padding-inline: var(--space-6);
+  }
+
+  .desktop-split {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: start;
+    gap: var(--space-4);
+  }
+}
+
+.brand-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-subtitle {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.num-blue {
+  color: var(--text-accent-blue);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.private-blur {
+  filter: blur(8px);
+  user-select: none;
+}
+
+/* Entrada escalonada de listas (40 ms por elemento, solo transform + opacity) */
+.stagger-item {
+  animation: kf-stagger-in var(--dur-base) var(--ease-smooth) both;
+  animation-delay: calc(var(--stagger-i, 0) * var(--stagger-step));
+}
+
+@keyframes kf-stagger-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-item {
+    animation: none;
+  }
+}
+
+/* View Transitions API para cambio de pestana */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

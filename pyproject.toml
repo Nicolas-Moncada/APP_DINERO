@@ -1,0 +1,110 @@
+
+# KoraFin - Configuracion de herramientas de calidad y seguridad
+# Bandit (analisis estatico de seguridad), Ruff (linting rapido), pytest, mypy
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "korafin"
+version = "0.2.0"
+description = "PWA finanzas personales Colombia (COP, FastAPI + Supabase + Gemini Vision)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "KoraFin Team"}]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    "bandit==1.9.4",
+    "pip-audit==2.10.1",
+    "playwright==1.65.2",
+    "ruff==0.5.7",
+]
+
+[tool.bandit]
+# Configuracion Bandit: seguridad Python
+# Skip tests y archivos de configuracion
+exclude_dirs = ["tests", ".pytest_cache", "__pycache__", ".git", "venv", ".venv", "scripts"]
+# Perfil: solo issues de seguridad reales (medium+high), no estilo
+severity_level = "medium"
+confidence_level = "medium"
+# Ignorar B101 (assert_used) en codigo de produccion, B601 (shell_injection) no aplica (no shell)
+skips = ["B101", "B601"]
+# Reglas a aplicar (todas menos las excluidas)
+# B1xx: Imports, B2xx: Runtime, B3xx: Strings, B5xx: Cryptography, B6xx: Injection, B7xx: XSS
+# Usar formato JSON para reporte en CI
+output_format = "json"
+quiet = false
+
+[tool.bandit.targets]
+# Solo analizar codigo de la aplicacion (no tests, no vendor)
+include = ["app/"]
+
+[tool.ruff]
+# Ruff: linting rapido estilo Python
+line-length = 100
+target-version = "py311"
+# Reglas habilitadas (seleccion recomendada para proyecto seguro)
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+    "T20", # flake8-print (print statements)
+    "ARG", # flake8-unused-arguments
+    "PTH", # flake8-use-pathlib
+    "ERA", # eradicate (commented code)
+    "PL",  # pylint
+    "TRY", # tryceratops
+]
+ignore = [
+    "E501",  # line too long (manejado por black si se usa)
+    "B008",  # function calls in default argument (aceptable en config)
+    "SIM103", # return bool instead of if/else (estilo personal)
+    "T201",  # print (permite en scripts/main)
+]
+# Configuracion isort
+known-first-party = ["app"]
+# Per-file ignores
+# Per-file ignores (quoted key for TOML compliance)
+per-file-ignores."tests/*" = ["S101", "T201"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "lf"
+
+[tool.pytest.ini_options]
+# Configuracion pytest
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-q --tb=short"
+markers = [
+    "unit: pruebas unitarias rapidas",
+    "integration: pruebas de integracion (requieren servicios)",
+    "security: pruebas de seguridad especificas",
+    "slow: pruebas lentas",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
+
+[tool.mypy]
+# Type checking estricto (opcional, para futuro)
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true

@@ -1,0 +1,20 @@
+# Excluir secretos, archivos de prueba, demo y artefactos de desarrollo de la imagen Docker
+.env
+.env.*
+.git
+.gitignore
+.vscode
+.github
+tests
+scripts
+docs
+app/demo
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.venv
+venv
+README.md
+render.yaml
+requirements-dev.txt

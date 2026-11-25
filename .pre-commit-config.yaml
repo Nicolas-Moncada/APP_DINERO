@@ -1,0 +1,45 @@
+# pre-commit hooks para KoraFin - Seguridad y calidad
+# Instalar: pip install pre-commit && pre-commit install
+repos:
+  # Detectar secretos y claves filtradas
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.23.0
+    hooks:
+      - id: gitleaks
+
+  # Linting de seguridad para Python
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.9.4
+    hooks:
+      - id: bandit
+        args: ['-c', 'pyproject.toml', '-r', 'app/']
+        additional_dependencies: ['bandit[toml]']
+
+  # Ruff: linting rápido y formateo
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.5.7
+    hooks:
+      - id: ruff
+        args: ['check', '--fix', 'app/']
+      - id: ruff-format
+        args: ['--check', 'app/']
+
+  # Formato y linting basico
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
+        args: ['--maxkb=500']
+      - id: no-commit-to-branch
+        args: ['--branch', 'main']
+
+  # Verificar dependencias con vulnerabilidades conocidas
+  - repo: https://github.com/pypa/pip-audit
+    rev: v2.10.1
+    hooks:
+      - id: pip-audit
+        args: ['-r', 'requirements.txt']

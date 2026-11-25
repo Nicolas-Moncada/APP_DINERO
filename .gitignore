@@ -1,0 +1,34 @@
+# Entorno y secretos (NUNCA versionar)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Previews, respaldos y artefactos locales (versionar solo docs/screenshots/)
+docs/previews/
+*respaldo*
+*.bak
+*.log
+
+# Documentos internos de auditoria/progreso excluidos por seguridad hasta confirmar repo privado
+docs/AUDITORIA_SEGURIDAD.md
+docs/PROGRESO.md
+
+# IDE / SO
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
