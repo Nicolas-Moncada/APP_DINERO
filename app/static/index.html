@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="auto">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#141A26">
-  <meta name="description" content="KoraFin: finanzas personales para Colombia en COP con escaner IA y seguridad bancaria.">
+  <meta name="theme-color" content="#070B14">
+  <meta name="description" content="KoraFin: finanzas personales para Colombia en COP con escaner IA y privacidad bancaria.">
   <title>KoraFin · Finanzas Personales</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" href="/static/icons/icon-192.png">
@@ -14,12 +14,15 @@
   <link rel="stylesheet" href="/static/css/components.css">
 </head>
 <body class="is-auth-view">
+  <!-- Malla Ambiental abisal: 3 orbes difuminados + ruido SVG anti-banding -->
   <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--1"></div>
+    <div class="ambient-orb ambient-orb--2"></div>
+    <div class="ambient-orb ambient-orb--3"></div>
     <div class="ambient-grain"></div>
   </div>
 
   <main class="app-shell" id="app-root">
-    <!-- Barra superior con mosaico azul de marca (Capa blur 1) -->
     <header class="glass-surface topbar">
       <div class="topbar-brand">
         <span class="brand-mark" aria-hidden="true">
@@ -35,17 +38,13 @@
         <button type="button" class="icon-btn" id="btn-privacy" aria-label="Alternar modo privado" title="Modo privado">
           <svg class="icon"><use id="icon-privacy-use" href="/static/vendor/lucide-sprite.svg#icon-eye"></use></svg>
         </button>
-        <button type="button" class="icon-btn" id="btn-theme" aria-label="Cambiar tema" title="Tema claro/oscuro/auto">
-          <svg class="icon"><use id="icon-theme-use" href="/static/vendor/lucide-sprite.svg#icon-laptop"></use></svg>
-        </button>
       </div>
     </header>
 
-    <!-- Banners de estado -->
     <div id="banner-stack" class="banner-stack" aria-live="polite"></div>
 
-    <!-- Vista de bienvenida / Onboarding 3 pasos + Login Google PKCE -->
-    <section id="view-auth" class="glass-surface welcome-card hidden" aria-label="Inicio de sesion">
+    <!-- Vista de bienvenida / Login con Google -->
+    <section id="view-auth" class="glass-hero welcome-card hidden" aria-label="Inicio de sesion">
       <img src="/static/assets/welcome-hero.svg" alt="" class="welcome-hero-art" aria-hidden="true">
       <div>
         <h2 class="welcome-hero-title">Tus finanzas en Colombia, bajo control</h2>
@@ -54,7 +53,6 @@
         </p>
       </div>
 
-      <!-- Onboarding interactivo de 3 pasos -->
       <div class="soft-raised onboarding-box" id="onboarding-box">
         <h3 class="onboarding-slide-title" id="onboarding-title">1. Control inmediato en COP</h3>
         <p class="brand-subtitle" id="onboarding-desc">
@@ -90,11 +88,10 @@
     <section id="view-authenticated" class="hidden" aria-label="Contenido principal">
       <div class="ptr-indicator" id="ptr-indicator" aria-live="polite"></div>
 
-      <!-- Pestana Inicio: Desktop split a partir de 768px -->
       <div id="tab-inicio" class="form-grid desktop-split">
         <div id="dashboard-hero-slot" class="form-grid"></div>
 
-        <article class="soft-surface section-card">
+        <article class="glass-surface section-card">
           <div class="category-carousel" id="category-carousel" role="tablist" aria-label="Filtrar por categoria"></div>
           <div class="section-header">
             <h2 class="section-title">Movimientos recientes</h2>
@@ -106,14 +103,11 @@
         </article>
       </div>
 
-      <!-- Pestana Mercado (Modulo B) -->
       <div id="tab-mercado" class="form-grid hidden"></div>
 
-      <!-- Pestana Categorias y Analitica (Modulo D) -->
       <div id="tab-categorias" class="form-grid hidden"></div>
 
-      <!-- Pestana Cuenta y Seguridad -->
-      <div id="tab-cuenta" class="soft-surface section-card hidden">
+      <div id="tab-cuenta" class="glass-surface section-card hidden">
         <h2 class="section-title">Cuenta, privacidad y Habeas Data</h2>
         <div class="soft-raised section-card">
           <div class="field-label">Sesion activa</div>
@@ -122,7 +116,7 @@
         </div>
 
         <button type="button" class="btn btn-primary btn-block" id="btn-export-excel">
-          <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-download"></use></svg>
+          <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-file-spreadsheet"></use></svg>
           <span>Exportar reporte mensual (.xlsx)</span>
         </button>
 
@@ -147,12 +141,10 @@
     </section>
   </main>
 
-  <!-- Floating Glass Dock oscuro con mosaico activo en degradado azul (Capa blur 3) -->
+  <!-- Floating Glass Dock -->
   <nav class="dock-wrapper hidden" id="dock-nav" aria-label="Navegacion principal">
-    <div class="glass-surface glass-dock">
-      <div class="dock-indicator" id="dock-indicator" aria-hidden="true"></div>
-
-      <button type="button" class="dock-tab is-active" data-tab="inicio">
+    <div class="glass-dock">
+      <button type="button" class="dock-tab is-active" data-tab="inicio" aria-current="page">
         <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-home"></use></svg>
         <span>Inicio</span>
       </button>
@@ -180,26 +172,35 @@
     </div>
   </nav>
 
-  <!-- Menu radial del FAB -->
+  <!-- Menu de Accion Rapida (3 tarjetas tactiles grandes) -->
   <div class="fab-backdrop hidden" id="fab-backdrop" aria-hidden="true"></div>
   <div class="fab-radial hidden" id="fab-radial" role="menu" aria-label="Acciones rapidas">
     <button type="button" class="radial-item" data-action="scan-factura" role="menuitem">
-      <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-camera"></use></svg>
-      <span>Escanear factura</span>
+      <span class="radial-item-icon"><svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-scan-line"></use></svg></span>
+      <span class="radial-item-copy">
+        <span class="radial-item-title">Escanear Factura Fisica</span>
+        <span class="radial-item-sub">Extrae comercio, items y total con IA</span>
+      </span>
     </button>
     <button type="button" class="radial-item" data-action="scan-nequi" role="menuitem">
-      <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-smartphone"></use></svg>
-      <span>Pantallazo Nequi</span>
+      <span class="radial-item-icon"><svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-smartphone"></use></svg></span>
+      <span class="radial-item-copy">
+        <span class="radial-item-title">Subir Comprobante Nequi</span>
+        <span class="radial-item-sub">Lectura segura solo con ultimos 4 digitos</span>
+      </span>
     </button>
     <button type="button" class="radial-item" data-action="quick-expense" role="menuitem">
-      <svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-receipt"></use></svg>
-      <span>Gasto rapido</span>
+      <span class="radial-item-icon"><svg class="icon"><use href="/static/vendor/lucide-sprite.svg#icon-receipt"></use></svg></span>
+      <span class="radial-item-copy">
+        <span class="radial-item-title">Registro Manual Rapido</span>
+        <span class="radial-item-sub">Anota un gasto en COP al instante</span>
+      </span>
     </button>
   </div>
 
-  <!-- Bottom Sheet arrastrable con fisica -->
+  <!-- Bottom Sheet arrastrable -->
   <div class="sheet-backdrop hidden" id="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-    <div class="glass-surface glass-sheet" id="sheet-panel">
+    <div class="glass-sheet" id="sheet-panel">
       <div class="sheet-handle" id="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-header">
         <h2 class="section-title" id="sheet-title">Detalle</h2>
@@ -211,7 +212,6 @@
     </div>
   </div>
 
-  <!-- Toast de notificaciones -->
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <script src="/static/vendor/purify.min.js" defer></script>

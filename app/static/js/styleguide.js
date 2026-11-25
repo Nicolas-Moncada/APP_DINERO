@@ -1,22 +1,7 @@
-/* Interacciones ligeras del Style Guide estatico (sin scripts inline ni eval). */
+/* Interacciones del Style Guide estatico en Modo Oscuro Exclusivo. */
 
 document.addEventListener("DOMContentLoaded", () => {
-  const themeBtn = document.getElementById("sg-toggle-theme");
-  const themeLabel = document.getElementById("sg-theme-label");
-  const root = document.documentElement;
-
-  const syncThemeLabel = () => {
-    const current = root.dataset.theme === "light" ? "light" : "dark";
-    themeLabel.textContent = current === "light" ? "Modo Claro (#E9EEF7)" : "Modo Oscuro (#141A26)";
-  };
-
-  root.dataset.theme = root.dataset.theme || "dark";
-  syncThemeLabel();
-
-  themeBtn.addEventListener("click", () => {
-    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
-    syncThemeLabel();
-  });
+  document.documentElement.dataset.theme = "dark";
 
   // Tabs segmentadas interactivas
   document.querySelectorAll(".sg-segmented .sg-seg-btn").forEach((btn) => {

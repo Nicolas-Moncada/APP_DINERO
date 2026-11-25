@@ -14,15 +14,22 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 ALLOWED_CATEGORY_ICONS = frozenset(
     {
         "shopping-cart",
+        "shopping-bag",
         "utensils",
+        "coffee",
         "gamepad-2",
         "graduation-cap",
+        "bus",
         "paw-print",
+        "zap",
         "package",
         "tag",
         "home",
         "receipt",
         "smartphone",
+        "arrow-up-right",
+        "scan-line",
+        "file-spreadsheet",
         "sparkles",
     }
 )

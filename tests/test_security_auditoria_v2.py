@@ -275,6 +275,19 @@ def test_fase5_csp_estatica_y_simulacion_produccion() -> None:
         assert ".innerHTML" not in txt, f"Uso de innerHTML en {js_file.name}"
         assert ".outerHTML" not in txt, f"Uso de outerHTML en {js_file.name}"
 
+    # Cero emojis y cero modo claro residual en frontend propio y SQL
+    emoji_rx = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
+    light_rx = re.compile(r"(prefers-color-scheme\s*:\s*light|\[data-theme=\"light\"\]|btn-theme|korafin_theme)")
+    for folder in (static_dir, Path(__file__).resolve().parent.parent / "supabase"):
+        for fpath in folder.rglob("*"):
+            if not fpath.is_file() or "vendor" in fpath.parts:
+                continue
+            if fpath.suffix.lower() not in {".html", ".js", ".css", ".svg", ".sql", ".webmanifest"}:
+                continue
+            content = fpath.read_text(encoding="utf-8", errors="ignore")
+            assert not emoji_rx.search(content), f"Emoji prohibido detectado en {fpath.name}"
+            assert not light_rx.search(content), f"Resto de modo claro en {fpath.name}"
+
     # Simulacion de produccion
     prod_cfg = Settings(
         app_env="production",

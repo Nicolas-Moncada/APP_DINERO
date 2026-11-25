@@ -1,26 +1,33 @@
-/* Aplicacion principal PWA de KoraFin v2: Onboarding, Auth, Dock, Animaciones y Limpieza Privada. */
+/* Aplicacion principal PWA de KoraFin: Dark Glassmorphism nativo, Onboarding, Dock y Privacidad. */
 
 import { AuthController } from "./auth.js";
 import { DashboardController } from "./dashboard.js";
-import { clearEl, el, formatCOP, formatDateCO, generateIdempotencyKey, svgIcon } from "./dom.js";
+import {
+  applyCategoryTint,
+  clearEl,
+  createPaymentBadge,
+  el,
+  formatCOP,
+  formatDateCO,
+  generateIdempotencyKey,
+  svgIcon,
+} from "./dom.js";
 import { MercadoViewController } from "./mercado.js";
 import { openScannerFlow } from "./scanner.js";
 import { BottomSheetManager } from "./sheets.js";
 
-const THEME_ORDER = ["auto", "light", "dark"];
-const THEME_ICONS = { auto: "laptop", light: "sun", dark: "moon" };
 const ONBOARDING_STEPS = [
   {
     title: "1. Control inmediato en COP",
     desc: "Visualiza tu disponible real del mes, gastos hormiga y alertas al 80% antes de pasarte.",
   },
   {
-    title: "2. Escaner IA con tirilla flotante",
-    desc: "Digitaliza tirillas o pantallazos Nequi sin guardar pines, ni claves ni GPS.",
+    title: "2. Escaner IA con lectura laser",
+    desc: "Digitaliza tirillas o pantallazos Nequi sin guardar pines, claves ni metadatos GPS.",
   },
   {
     title: "3. Lista inteligente de mercado",
-    desc: "Compara entre tus compras previas y tiendas online para elegir siempre el mejor precio.",
+    desc: "Compara entre tu historial propio y tiendas para elegir siempre el mejor precio.",
   },
 ];
 
@@ -32,7 +39,6 @@ const state = {
   activeTab: "inicio",
   privateMode: false,
   onboardingStep: 0,
-  theme: localStorage.getItem("korafin_theme") || "auto",
   deferredInstallPrompt: null,
 };
 
@@ -85,16 +91,6 @@ function showToast(message, { success = false } = {}) {
 function hapticTap() {
   if (navigator.vibrate) {
     navigator.vibrate(10);
-  }
-}
-
-function applyTheme(theme) {
-  state.theme = THEME_ORDER.includes(theme) ? theme : "auto";
-  localStorage.setItem("korafin_theme", state.theme);
-  document.documentElement.dataset.theme = state.theme;
-  const useEl = document.getElementById("icon-theme-use");
-  if (useEl) {
-    useEl.setAttribute("href", `/static/vendor/lucide-sprite.svg#icon-${THEME_ICONS[state.theme]}`);
   }
 }
 
@@ -229,7 +225,7 @@ function renderCategoriesCarousel() {
         el("span", { text: cat.nombre }),
       ]
     );
-    pill.firstChild.style.backgroundColor = cat.color_hex || "#3BA6FF";
+    pill.firstChild.style.backgroundColor = cat.color_hex || "#3B82F6";
     container.appendChild(pill);
   });
 }
@@ -252,12 +248,10 @@ function openExpenseDetailSheet(gasto) {
     el("div", { class: "soft-raised section-card" }, [
       el("div", { class: "expense-merchant", text: gasto.comercio }),
       el("div", { class: "hero-amount tabular-nums", text: formatCOP(gasto.monto_total) }),
-      el("div", {
-        class: "expense-sub",
-        text: `${formatDateCO(gasto.fecha)} · ${gasto.metodo_pago.toUpperCase()}${
-          gasto.ultimos_4_digitos ? ` ***${gasto.ultimos_4_digitos}` : ""
-        }`,
-      }),
+      el("div", { class: "expense-sub" }, [
+        el("span", { text: formatDateCO(gasto.fecha) }),
+        createPaymentBadge(gasto.metodo_pago, gasto.ultimos_4_digitos),
+      ]),
       el("div", { class: "expense-sub", text: `Categoria: ${cat ? cat.nombre : "Sin categoria"}` }),
       gasto.descripcion ? el("p", { class: "brand-subtitle", text: gasto.descripcion }) : null,
     ]),
@@ -402,9 +396,11 @@ function renderExpenses() {
   const catMap = new Map(state.categories.map((c) => [c.id, c]));
   state.expenses.forEach((gasto, idx) => {
     const cat = catMap.get(gasto.categoria_id);
-    const subParts = [formatDateCO(gasto.fecha), gasto.metodo_pago.toUpperCase()];
-    if (gasto.ultimos_4_digitos) {
-      subParts.push(`***${gasto.ultimos_4_digitos}`);
+    const squircle = el("div", { class: "expense-icon-badge category-squircle" }, [
+      svgIcon(cat ? cat.icono : "receipt"),
+    ]);
+    if (cat && cat.color_hex) {
+      applyCategoryTint(squircle, cat.color_hex);
     }
 
     const row = el(
@@ -423,11 +419,12 @@ function renderExpenses() {
       },
       [
         el("div", { class: "expense-left" }, [
-          el("div", { class: "expense-icon-badge" }, [svgIcon(cat ? cat.icono : "receipt")]),
+          squircle,
           el("div", { class: "expense-meta" }, [
             el("div", { class: "expense-merchant", text: gasto.comercio }),
             el("div", { class: "expense-sub" }, [
-              el("span", { text: subParts.join(" · ") }),
+              el("span", { class: "tabular-nums", text: formatDateCO(gasto.fecha) }),
+              createPaymentBadge(gasto.metodo_pago, gasto.ultimos_4_digitos),
               gasto.tiene_comprobante ? svgIcon("file-text", "icon-sm") : null,
               gasto.requiere_revision
                 ? el("span", { class: "badge-warn" }, [
@@ -579,20 +576,6 @@ function openQuickExpenseSheet() {
   sheets.open({ title: "Gasto rapido (COP)", content: form });
 }
 
-function updateDockIndicator() {
-  const activeBtn = document.querySelector(".dock-tab.is-active");
-  const indicator = document.getElementById("dock-indicator");
-  if (!activeBtn || !indicator || activeBtn.offsetWidth === 0) {
-    return;
-  }
-  indicator.style.willChange = "transform, width";
-  indicator.style.width = `${activeBtn.offsetWidth}px`;
-  indicator.style.transform = `translate3d(${activeBtn.offsetLeft - 6}px, 0, 0)`;
-  setTimeout(() => {
-    indicator.style.willChange = "auto";
-  }, 300);
-}
-
 function switchTab(tabName) {
   const applySwitch = () => {
     state.activeTab = tabName;
@@ -600,9 +583,10 @@ function switchTab(tabName) {
       document.getElementById(`tab-${name}`).classList.toggle("hidden", name !== tabName);
     });
     document.querySelectorAll(".dock-tab").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.tab === tabName);
+      const isAct = btn.dataset.tab === tabName;
+      btn.classList.toggle("is-active", isAct);
+      btn.setAttribute("aria-current", isAct ? "page" : "false");
     });
-    updateDockIndicator();
     if (tabName === "mercado" && mercadoCtrl) {
       mercadoCtrl.load();
     } else if (tabName === "categorias" && dashboardCtrl) {
@@ -715,7 +699,6 @@ async function enterAuthenticatedShell() {
   }
 
   renderCategoriesCarousel();
-  requestAnimationFrame(updateDockIndicator);
 
   dashboardCtrl = new DashboardController({
     heroSlot: document.getElementById("dashboard-hero-slot"),
@@ -786,14 +769,13 @@ function showAuthView() {
 }
 
 async function bootstrap() {
-  applyTheme(state.theme);
+  document.documentElement.dataset.theme = "dark";
   setupOnboardingCarousel();
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   }
 
-  // Pausar animaciones pesadas y proteger saldos cuando se oculta la pestana
   document.addEventListener("visibilitychange", () => {
     document.body.classList.toggle("is-tab-hidden", document.hidden);
     if (document.hidden && (!state.profile || state.profile.modo_privado_auto !== false)) {
@@ -836,12 +818,6 @@ async function bootstrap() {
         removeBanner("banner-install");
       },
     });
-  });
-
-  document.getElementById("btn-theme").addEventListener("click", () => {
-    const nextIdx = (THEME_ORDER.indexOf(state.theme) + 1) % THEME_ORDER.length;
-    applyTheme(THEME_ORDER[nextIdx]);
-    hapticTap();
   });
 
   document.getElementById("btn-privacy").addEventListener("click", () => {
@@ -970,7 +946,6 @@ async function bootstrap() {
   });
 
   setupPullToRefresh();
-  globalThis.addEventListener("resize", updateDockIndicator);
 
   auth = new AuthController({
     onSessionExpired: showAuthView,

@@ -1,19 +1,26 @@
-/* Modulo D: Dashboard Hero wedge-card, Tabs segmentadas, Mosaicos, Chart.js con IntersectionObserver y Excel. */
+/* Modulo D: Dashboard Glass Nivel 2, 2 mini-KPIs, Count-Up 550ms, Chart.js Dark Glasspad y Excel. */
 
-import { clearEl, el, formatCOP, svgIcon } from "./dom.js";
+import { applyCategoryTint, clearEl, el, formatCOP, svgIcon } from "./dom.js";
 
 const ICON_OPTIONS = [
   "shopping-cart",
+  "shopping-bag",
   "utensils",
+  "coffee",
   "gamepad-2",
   "graduation-cap",
+  "bus",
   "paw-print",
-  "package",
-  "tag",
+  "zap",
   "home",
-  "receipt",
   "smartphone",
+  "arrow-up-right",
+  "scan-line",
+  "file-spreadsheet",
+  "tag",
+  "package",
   "sparkles",
+  "receipt",
 ];
 
 let chartLibPromise = null;
@@ -35,36 +42,6 @@ function ensureChartJsLoaded() {
   return chartLibPromise;
 }
 
-function buildSparklineSvg(values, color = "#3BA6FF") {
-  const nums = (values || []).map((v) => Number(v || 0));
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 120 28");
-  svg.setAttribute("class", "kpi-sparkline");
-  svg.setAttribute("aria-hidden", "true");
-  if (!nums.length) {
-    return svg;
-  }
-  const max = Math.max(...nums, 1);
-  const stepX = nums.length > 1 ? 120 / (nums.length - 1) : 120;
-  const pts = nums
-    .map((val, i) => {
-      const x = Math.round(i * stepX * 10) / 10;
-      const y = Math.round((24 - (val / max) * 20) * 10) / 10;
-      return `${x},${y}`;
-    })
-    .join(" ");
-
-  const poly = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
-  poly.setAttribute("fill", "none");
-  poly.setAttribute("stroke", color);
-  poly.setAttribute("stroke-width", "2.4");
-  poly.setAttribute("stroke-linecap", "round");
-  poly.setAttribute("stroke-linejoin", "round");
-  poly.setAttribute("points", pts);
-  svg.appendChild(poly);
-  return svg;
-}
-
 function animateCountUp(node, targetValue) {
   const reduced = globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finalNum = Number(targetValue || 0);
@@ -72,7 +49,7 @@ function animateCountUp(node, targetValue) {
     node.textContent = formatCOP(finalNum);
     return;
   }
-  const duration = 380;
+  const duration = 550;
   const start = performance.now();
   const frame = (now) => {
     const progress = Math.min(1, (now - start) / duration);
@@ -85,6 +62,18 @@ function animateCountUp(node, targetValue) {
     }
   };
   requestAnimationFrame(frame);
+}
+
+function createGlassTooltipConfig() {
+  return {
+    backgroundColor: "rgba(15, 23, 42, 0.94)",
+    titleColor: "#F8FAFC",
+    bodyColor: "#94A3B8",
+    borderColor: "rgba(59, 130, 246, 0.42)",
+    borderWidth: 1,
+    cornerRadius: 12,
+    padding: 10,
+  };
 }
 
 export class DashboardController {
@@ -148,7 +137,7 @@ export class DashboardController {
     } catch (err) {
       clearEl(this.heroSlot);
       this.heroSlot.appendChild(
-        el("div", { class: "soft-surface section-card state-box" }, [
+        el("div", { class: "glass-surface section-card state-box" }, [
           svgIcon("alert-triangle", "icon-lg"),
           el("p", { class: "brand-subtitle", text: err.message || "Error al cargar dashboard." }),
           el(
@@ -161,14 +150,37 @@ export class DashboardController {
     }
   }
 
-  renderHero() {
+  _observeChartReveal(canvasEl, renderFn) {
+    if (typeof IntersectionObserver !== "function") {
+      renderFn();
+      return;
+    }
+    let rendered = false;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (!rendered && entries.some((e) => e.isIntersecting)) {
+          rendered = true;
+          obs.disconnect();
+          renderFn();
+        }
+      },
+      { threshold: 0.08 }
+    );
+    obs.observe(canvasEl);
+    this.chartObservers.push(obs);
+  }
+
+  async renderHero() {
     const s = this.summary;
     if (!s) {
       return;
     }
+    if (!this.analyticsSlot || this.analyticsSlot.classList.contains("hidden")) {
+      this._destroyCharts();
+    }
     clearEl(this.heroSlot);
 
-    // 1. Alerta compacta 80%/100% (pulso controlado, nunca abruma el primer pliegue)
+    // 1. Alerta compacta 80 % / 100 %
     const alerts = s.alertas || [];
     if (alerts.length) {
       const firstAlert = alerts[0];
@@ -178,7 +190,7 @@ export class DashboardController {
         el(
           "div",
           {
-            class: `status-banner ${hasDanger ? "status-banner--danger" : "status-banner--warning"} budget-alert-banner--pulse`,
+            class: `status-banner ${hasDanger ? "status-banner--danger" : "status-banner--warning"} budget-alert-banner--pulse stagger-item`,
           },
           [
             el("div", { class: "status-banner-lead" }, [
@@ -190,7 +202,7 @@ export class DashboardController {
       );
     }
 
-    // 2. Hero card con cuna diagonal interna + anillo con trazo degradado SVG
+    // 2. Hero Card Glass Nivel 2 (balance + anillo + barra global + tabs)
     const pctClamped = Math.min(100, Math.max(0, Number(s.porcentaje_usado || 0)));
     const radius = 38;
     const circumference = 2 * Math.PI * radius;
@@ -209,8 +221,8 @@ export class DashboardController {
     ringGrad.setAttribute("y1", "0%");
     ringGrad.setAttribute("x2", "100%");
     ringGrad.setAttribute("y2", "100%");
-    const c1 = s.alerta_estado === "excedido_100" ? "#F87171" : s.alerta_estado === "aviso_80" ? "#FBBF24" : "#3BA6FF";
-    const c2 = s.alerta_estado === "excedido_100" ? "#DC2626" : s.alerta_estado === "aviso_80" ? "#D97706" : "#1F5BFF";
+    const c1 = s.alerta_estado === "excedido_100" ? "#F87171" : s.alerta_estado === "aviso_80" ? "#FBBF24" : "#3B82F6";
+    const c2 = s.alerta_estado === "excedido_100" ? "#DC2626" : s.alerta_estado === "aviso_80" ? "#D97706" : "#2563EB";
     const stop1 = document.createElementNS(svgNS, "stop");
     stop1.setAttribute("offset", "0%");
     stop1.setAttribute("stop-color", c1);
@@ -259,10 +271,22 @@ export class DashboardController {
         ? "Gasto ultimos 7 dias"
         : this.activePeriod === "anual"
         ? "Proyeccion anual"
-        : "Te quedan del mes";
+        : "Disponible este mes";
 
     const heroAmountEl = el("div", { class: "hero-amount tabular-nums" });
     animateCountUp(heroAmountEl, periodValue);
+
+    const gastadoHeroEl = el("strong", { class: "tabular-nums" });
+    animateCountUp(gastadoHeroEl, s.gastado_mes);
+
+    const globalFillClass =
+      s.alerta_estado === "excedido_100"
+        ? "progress-fill progress-fill--danger"
+        : s.alerta_estado === "aviso_80"
+        ? "progress-fill progress-fill--warn"
+        : "progress-fill";
+    const globalBar = el("div", { class: "progress-track" }, [el("div", { class: globalFillClass })]);
+    globalBar.firstChild.style.width = `${pctClamped}%`;
 
     const segTabs = el("div", { class: "segmented-tabs", role: "tablist", "aria-label": "Periodo de resumen" }, [
       ...["semanal", "mensual", "anual"].map((period) =>
@@ -286,7 +310,7 @@ export class DashboardController {
       ),
     ]);
 
-    const heroCard = el("article", { class: "wedge-card" }, [
+    const heroCard = el("article", { class: "glass-hero stagger-item form-grid" }, [
       el("div", { class: "section-header" }, [
         el("span", { class: "field-label", text: `Resumen ${s.mes} · COP` }),
         el(
@@ -310,10 +334,11 @@ export class DashboardController {
           el("p", { class: "brand-subtitle tabular-nums", text: s.mensaje_contextual }),
         ]),
       ]),
+      globalBar,
       el("div", { class: "hero-kpis-3" }, [
         el("div", { class: "hero-kpi-mini" }, [
           el("span", { class: "field-label", text: "Gastado" }),
-          el("strong", { class: "tabular-nums", text: formatCOP(s.gastado_mes) }),
+          gastadoHeroEl,
         ]),
         el("div", { class: "hero-kpi-mini" }, [
           el("span", { class: "field-label", text: "Disponible" }),
@@ -324,76 +349,96 @@ export class DashboardController {
           el("strong", { class: "tabular-nums", text: formatCOP(s.gasto_semanal) }),
         ]),
       ]),
-      el("div", { class: "kpi-grid" }, [
-        el("div", { class: "kpi-card" }, [
-          el("span", { class: "field-label", text: "Ritmo mensual" }),
-          buildSparklineSvg(s.sparkline_mensual, "#10B981"),
-        ]),
-        el("div", { class: "kpi-card" }, [
-          el("span", { class: "field-label", text: "Tendencia 7d" }),
-          buildSparklineSvg(s.sparkline_semanal, "#3BA6FF"),
-        ]),
-      ]),
       segTabs,
     ]);
+    heroCard.style.setProperty("--stagger-i", "0");
     this.heroSlot.appendChild(heroCard);
 
-    // 3. Tarjeta de Gastos Hormiga en .soft-surface (0 backdrop-filter extra)
+    // 3. Fila de 2 mini-KPIs: (1) Nequi vs Efectivo y (2) Gastos Hormiga
+    const byMethod = new Map(
+      (s.por_metodo_pago || []).map((m) => [String(m.metodo_pago || "").toLowerCase(), Number(m.total || 0)])
+    );
+    const nequiTotal = byMethod.get("nequi") || 0;
+    const cashTotal = byMethod.get("efectivo") || 0;
     const hormiga = s.gastos_hormiga;
-    const hormigaCard = el("article", { class: "soft-surface section-card" }, [
-      el("div", { class: "section-header" }, [
-        el("div", { class: "status-banner-lead" }, [
-          svgIcon("sparkles", "icon-sm"),
-          el("h2", { class: "section-title", text: "Gastos hormiga" }),
+    const hormigaAmountEl = el("strong", { class: "tabular-nums" });
+    animateCountUp(hormigaAmountEl, hormiga.total_mes);
+
+    const miniKpisRow = el("div", { class: "kpi-grid stagger-item" }, [
+      el("article", { class: "glass-surface section-card" }, [
+        el("div", { class: "section-header" }, [
+          el("span", { class: "field-label", text: "Nequi vs Efectivo" }),
+          svgIcon("smartphone", "icon-sm"),
         ]),
+        el("div", { class: "expense-sub tabular-nums" }, [
+          el("span", { text: "Nequi:" }),
+          el("strong", { class: "num-blue tabular-nums", text: formatCOP(nequiTotal) }),
+        ]),
+        el("div", { class: "expense-sub tabular-nums" }, [
+          el("span", { text: "Efectivo:" }),
+          el("strong", { class: "tabular-nums", text: formatCOP(cashTotal) }),
+        ]),
+      ]),
+      el("article", { class: "glass-surface section-card" }, [
+        el("div", { class: "section-header" }, [
+          el("span", { class: "field-label", text: "Gastos hormiga" }),
+          svgIcon("sparkles", "icon-sm"),
+        ]),
+        hormigaAmountEl,
         el("span", {
-          class: "field-label tabular-nums",
-          text: `<= ${formatCOP(hormiga.umbral_monto)}`,
+          class: "expense-sub tabular-nums",
+          text: `${hormiga.cantidad_compras}x · Anual ${formatCOP(hormiga.proyeccion_anual)}`,
         }),
       ]),
-      el("div", { class: "kpi-grid" }, [
-        el("div", { class: "kpi-card" }, [
-          el("span", { class: "field-label", text: `${hormiga.cantidad_compras} compras este mes` }),
-          el("strong", { class: "num-blue tabular-nums", text: formatCOP(hormiga.total_mes) }),
-        ]),
-        el("div", { class: "kpi-card" }, [
-          el("span", { class: "field-label", text: "Proyeccion anual" }),
-          el("strong", { class: "tabular-nums", text: formatCOP(hormiga.proyeccion_anual) }),
-        ]),
-      ]),
-      hormiga.patrones_frecuentes.length
-        ? el("p", {
-            class: "brand-subtitle tabular-nums",
-            text: `Frecuentes: ${hormiga.patrones_frecuentes
-              .map((p) => `${p.comercio} (${p.cantidad}x · ${formatCOP(p.total_mes)})`)
-              .join(", ")}`,
-          })
-        : el("p", {
-            class: "brand-subtitle",
-            text: `Sin patrones repetidos (>= ${hormiga.umbral_frecuencia} veces) este mes.`,
-          }),
     ]);
-    this.heroSlot.appendChild(hormigaCard);
-  }
+    miniKpisRow.style.setProperty("--stagger-i", "1");
+    this.heroSlot.appendChild(miniKpisRow);
 
-  _observeChartReveal(canvasEl, renderFn) {
-    if (typeof IntersectionObserver !== "function") {
-      renderFn();
-      return;
+    // 4. Grafica compacta Chart.js en Dashboard con tooltips glasspad (sin fondo blanco)
+    const homeDonutCanvas = el("canvas", { id: "chart-home-donut" });
+    const homeChartCard = el("article", { class: "glass-surface section-card stagger-item" }, [
+      el("div", { class: "section-header" }, [
+        el("h2", { class: "section-title", text: "Distribucion del mes" }),
+        el("span", { class: "field-label", text: "Por categoria" }),
+      ]),
+      el("div", { class: "chart-canvas-wrap chart-canvas-wrap--compact" }, [homeDonutCanvas]),
+    ]);
+    homeChartCard.style.setProperty("--stagger-i", "2");
+    this.heroSlot.appendChild(homeChartCard);
+
+    try {
+      const Chart = await ensureChartJsLoaded();
+      const activeCats = (s.por_categoria || []).filter((c) => Number(c.gastado_mes) > 0);
+      const labels = activeCats.length ? activeCats.map((c) => c.nombre) : ["Sin movimientos"];
+      const values = activeCats.length ? activeCats.map((c) => Number(c.gastado_mes)) : [1];
+      const colors = activeCats.length ? activeCats.map((c) => c.color_hex) : ["rgba(148, 163, 184, 0.3)"];
+      const animOpt = reducedMotion ? false : { duration: 420 };
+      const glassTooltip = createGlassTooltipConfig();
+
+      this._observeChartReveal(homeDonutCanvas, () => {
+        this.chartInstances.push(
+          new Chart(homeDonutCanvas.getContext("2d"), {
+            type: "doughnut",
+            data: {
+              labels,
+              datasets: [{ data: values, backgroundColor: colors, borderWidth: 0 }],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: "66%",
+              animation: animOpt,
+              plugins: {
+                legend: { position: "right", labels: { color: "#94A3B8", boxWidth: 10, padding: 10 } },
+                tooltip: glassTooltip,
+              },
+            },
+          })
+        );
+      });
+    } catch {
+      // Ignorar si Chart.js aun no cargo offline
     }
-    let rendered = false;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (!rendered && entries.some((e) => e.isIntersecting)) {
-          rendered = true;
-          obs.disconnect();
-          renderFn();
-        }
-      },
-      { threshold: 0.08 }
-    );
-    obs.observe(canvasEl);
-    this.chartObservers.push(obs);
   }
 
   async renderAnalytics() {
@@ -407,8 +452,7 @@ export class DashboardController {
     this._destroyCharts();
     clearEl(this.analyticsSlot);
 
-    // 1. Acciones superiores (corregido con .btn-sm sin pisar colores)
-    const headerCard = el("article", { class: "soft-surface section-card" }, [
+    const headerCard = el("article", { class: "glass-surface section-card stagger-item" }, [
       el("div", { class: "section-header" }, [
         el("h2", { class: "section-title", text: `Analitica y Categorias (${s.mes})` }),
         el("button", { type: "button", class: "btn btn-primary btn-sm", onClick: () => this.openCategorySheet() }, [
@@ -418,7 +462,7 @@ export class DashboardController {
       ]),
       el("div", { class: "field-row-2" }, [
         el("button", { type: "button", class: "btn btn-emerald btn-sm", onClick: () => this.downloadExcel() }, [
-          svgIcon("download", "icon-sm"),
+          svgIcon("file-spreadsheet", "icon-sm"),
           el("span", { text: "Exportar .xlsx" }),
         ]),
         el("button", { type: "button", class: "btn btn-ghost btn-sm", onClick: () => this.openConfigSheet() }, [
@@ -429,10 +473,13 @@ export class DashboardController {
     ]);
     this.analyticsSlot.appendChild(headerCard);
 
-    // 2. Mosaicos cuadrados de categorias con relieve (referencia visual) + progreso
     const tilesGrid = el("div", { class: "cat-tile-grid" });
     s.por_categoria.forEach((cat) => {
       const isSelected = this.selectedTileCategoryId === cat.id;
+      const tileBox = el("span", { class: "cat-tile-box" }, [svgIcon(cat.icono || "tag")]);
+      if (cat.color_hex) {
+        applyCategoryTint(tileBox, cat.color_hex);
+      }
       tilesGrid.appendChild(
         el(
           "button",
@@ -444,18 +491,16 @@ export class DashboardController {
               this.renderAnalytics();
             },
           },
-          [
-            el("span", { class: "cat-tile-box" }, [svgIcon(cat.icono || "tag")]),
-            el("span", { text: cat.nombre.split(" ")[0] }),
-          ]
+          [tileBox, el("span", { text: cat.nombre.split(" ")[0] })]
         )
       );
     });
 
-    const catsCard = el("article", { class: "soft-surface section-card" }, [
+    const catsCard = el("article", { class: "glass-surface section-card stagger-item" }, [
       el("h3", { class: "section-title", text: "Presupuesto por categoria" }),
       tilesGrid,
     ]);
+    catsCard.style.setProperty("--stagger-i", "1");
 
     const catsList = el("div", { class: "expense-list" });
     const visibleCats = this.selectedTileCategoryId
@@ -472,11 +517,13 @@ export class DashboardController {
       const bar = el("div", { class: "progress-track" }, [el("div", { class: fillClass })]);
       bar.firstChild.style.width = `${Math.min(100, cat.porcentaje_usado)}%`;
       if (cat.alerta_estado === "normal" && cat.color_hex) {
-        bar.firstChild.style.backgroundColor = cat.color_hex;
+        bar.firstChild.style.background = cat.color_hex;
       }
 
-      const badge = el("div", { class: "expense-icon-badge" }, [svgIcon(cat.icono || "tag")]);
-      badge.style.borderLeft = `4px solid ${cat.color_hex || "#3BA6FF"}`;
+      const badge = el("div", { class: "category-squircle" }, [svgIcon(cat.icono || "tag")]);
+      if (cat.color_hex) {
+        applyCategoryTint(badge, cat.color_hex);
+      }
 
       const catCard = el("div", { class: "cat-progress-card stagger-item" }, [
         el("div", { class: "section-header" }, [
@@ -532,28 +579,26 @@ export class DashboardController {
     catsCard.appendChild(catsList);
     this.analyticsSlot.appendChild(catsCard);
 
-    // 3. Graficas Chart.js en .soft-surface con degradados azul electrico y tooltips cristal
     const cCat = el("canvas", { id: "chart-categories" });
     const cLine = el("canvas", { id: "chart-daily" });
     const cMethod = el("canvas", { id: "chart-methods" });
 
     const chartsGrid = el("div", { class: "form-grid desktop-split" }, [
-      el("article", { class: "soft-surface section-card" }, [
+      el("article", { class: "glass-surface section-card" }, [
         el("h3", { class: "section-title", text: "Distribucion por categoria" }),
         el("div", { class: "chart-canvas-wrap" }, [cCat]),
       ]),
-      el("article", { class: "soft-surface section-card" }, [
+      el("article", { class: "glass-surface section-card" }, [
         el("h3", { class: "section-title", text: "Evolucion diaria (COP)" }),
         el("div", { class: "chart-canvas-wrap" }, [cLine]),
       ]),
-      el("article", { class: "soft-surface section-card" }, [
+      el("article", { class: "glass-surface section-card" }, [
         el("h3", { class: "section-title", text: "Nequi vs Efectivo vs Tarjeta" }),
         el("div", { class: "chart-canvas-wrap" }, [cMethod]),
       ]),
     ]);
     this.analyticsSlot.appendChild(chartsGrid);
 
-    // 4. Mapa de calor calendario
     const heatGrid = el("div", { class: "heatmap-grid" });
     ["L", "M", "X", "J", "V", "S", "D"].forEach((d) => {
       heatGrid.appendChild(el("div", { class: "field-label", text: d }));
@@ -565,7 +610,7 @@ export class DashboardController {
     s.mapa_calor.forEach((day) => {
       heatGrid.appendChild(
         el("div", {
-          class: `heatmap-cell heatmap-lvl-${day.nivel}`,
+          class: `heatmap-cell heatmap-lvl-${day.nivel} tabular-nums`,
           title: `${day.fecha}: ${formatCOP(day.total)}`,
           "aria-label": `${day.fecha}, gastado ${formatCOP(day.total)}`,
           text: String(day.dia_num),
@@ -573,7 +618,7 @@ export class DashboardController {
       );
     });
     this.analyticsSlot.appendChild(
-      el("article", { class: "soft-surface section-card" }, [
+      el("article", { class: "glass-surface section-card" }, [
         el("h3", { class: "section-title", text: "Mapa de calor del gasto diario" }),
         heatGrid,
       ])
@@ -581,22 +626,11 @@ export class DashboardController {
 
     try {
       const Chart = await ensureChartJsLoaded();
-      const isDark = document.documentElement.dataset.theme === "dark" ||
-        (document.documentElement.dataset.theme !== "light" &&
-          globalThis.matchMedia("(prefers-color-scheme: dark)").matches);
-      const labelColor = isDark ? "#A8B6CC" : "#3E4C63";
-      const gridColor = isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(15, 23, 42, 0.06)";
+      const labelColor = "#94A3B8";
+      const gridColor = "rgba(255, 255, 255, 0.06)";
       const reducedMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const animOpt = reducedMotion ? false : { duration: 400 };
-      const glassTooltip = {
-        backgroundColor: "rgba(20, 26, 38, 0.94)",
-        titleColor: "#F8FAFC",
-        bodyColor: "#66BAFF",
-        borderColor: "rgba(59, 166, 255, 0.45)",
-        borderWidth: 1,
-        cornerRadius: 12,
-        padding: 10,
-      };
+      const animOpt = reducedMotion ? false : { duration: 420 };
+      const glassTooltip = createGlassTooltipConfig();
 
       const activeCats = s.por_categoria.filter((c) => Number(c.gastado_mes) > 0);
       this._observeChartReveal(cCat, () => {
@@ -629,8 +663,8 @@ export class DashboardController {
       this._observeChartReveal(cLine, () => {
         const lineCtx = cLine.getContext("2d");
         const grad = lineCtx.createLinearGradient(0, 0, 0, 200);
-        grad.addColorStop(0, "rgba(59, 166, 255, 0.48)");
-        grad.addColorStop(1, "rgba(31, 91, 255, 0.02)");
+        grad.addColorStop(0, "rgba(59, 130, 246, 0.48)");
+        grad.addColorStop(1, "rgba(37, 99, 235, 0.02)");
 
         this.chartInstances.push(
           new Chart(lineCtx, {
@@ -641,12 +675,12 @@ export class DashboardController {
                 {
                   label: "Gasto diario COP",
                   data: s.evolucion_diaria.map((d) => Number(d.total)),
-                  borderColor: "#3BA6FF",
+                  borderColor: "#3B82F6",
                   backgroundColor: grad,
                   fill: true,
                   tension: 0.38,
                   pointRadius: 2,
-                  pointBackgroundColor: "#66BAFF",
+                  pointBackgroundColor: "#60A5FA",
                 },
               ],
             },
@@ -667,8 +701,8 @@ export class DashboardController {
       this._observeChartReveal(cMethod, () => {
         const barCtx = cMethod.getContext("2d");
         const barBlue = barCtx.createLinearGradient(0, 0, 0, 200);
-        barBlue.addColorStop(0, "#3BA6FF");
-        barBlue.addColorStop(1, "#1F5BFF");
+        barBlue.addColorStop(0, "#3B82F6");
+        barBlue.addColorStop(1, "#2563EB");
 
         this.chartInstances.push(
           new Chart(barCtx, {
@@ -714,7 +748,7 @@ export class DashboardController {
     const colorIn = el("input", {
       type: "color",
       class: "field-input",
-      value: existing ? existing.color_hex : "#1F5BFF",
+      value: existing ? existing.color_hex : "#3B82F6",
     });
     const iconSel = el(
       "select",

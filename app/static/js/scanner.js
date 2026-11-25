@@ -1,4 +1,4 @@
-/* Modulo C: Compresion cliente (<=1600px), tirilla flotante sobre cuna azul y preview editable. */
+/* Modulo C: Escaner IA con linea laser animada, esqueletos shimmer, compresion <=1600px y preview editable. */
 
 import { clearEl, el, formatCOP, generateIdempotencyKey, svgIcon } from "./dom.js";
 
@@ -41,7 +41,7 @@ export function openScannerFlow({
   onToast,
 }) {
   const isNequi = tipoEscaneo === "nequi";
-  const title = isNequi ? "Subir pantallazo Nequi" : "Escanear factura o tirilla";
+  const title = isNequi ? "Subir comprobante Nequi" : "Escanear factura fisica";
   let localBlobUrl = null;
 
   const revokePreviewUrl = () => {
@@ -69,7 +69,7 @@ export function openScannerFlow({
     revokePreviewUrl();
     clearEl(stepContainer);
     const guide = el("div", { class: "scanner-frame-guide" }, [
-      svgIcon(isNequi ? "smartphone" : "camera", "icon-lg"),
+      svgIcon(isNequi ? "smartphone" : "scan-line", "icon-lg"),
       el("strong", {
         text: isNequi
           ? "Selecciona el pantallazo de Nequi"
@@ -108,24 +108,39 @@ export function openScannerFlow({
     stepContainer.appendChild(fileInputGallery);
   }
 
-  function renderProgress(activeIndex) {
+  function renderProgress(activeIndex, previewUrl = null) {
     clearEl(stepContainer);
+    if (previewUrl) {
+      stepContainer.appendChild(
+        el("div", { class: "scanner-laser-stage" }, [
+          el("div", { class: "scanner-laser-line", "aria-hidden": "true" }),
+          el("img", {
+            src: previewUrl,
+            alt: "Comprobante en lectura IA",
+            class: "floating-receipt-img",
+          }),
+        ])
+      );
+    }
+
     const labels = [
       "Comprimiendo imagen en tu dispositivo...",
-      "Leyendo comercio, montos e items...",
+      "Escaneando comercio, montos e items con IA...",
       "Clasificando y validando coherencia en COP...",
     ];
     const list = el("div", { class: "scanner-steps" });
     labels.forEach((label, idx) => {
       list.appendChild(
         el("div", { class: `scanner-step ${idx === activeIndex ? "is-active" : ""}` }, [
-          svgIcon(idx < activeIndex ? "check-circle-2" : "sparkles", "icon-sm"),
+          svgIcon(idx < activeIndex ? "check-circle-2" : "scan-line", "icon-sm"),
           el("span", { text: label }),
         ])
       );
     });
-    stepContainer.appendChild(el("div", { class: "skeleton" }));
+
     stepContainer.appendChild(list);
+    stepContainer.appendChild(el("div", { class: "skeleton skeleton--field" }));
+    stepContainer.appendChild(el("div", { class: "skeleton skeleton--field" }));
   }
 
   async function processFile(file) {
@@ -133,7 +148,7 @@ export function openScannerFlow({
       return;
     }
     try {
-      renderProgress(0);
+      renderProgress(0, null);
       const compressedBlob = await compressImageForUpload(file, {
         maxDimension: 1600,
         quality: 0.8,
@@ -141,7 +156,7 @@ export function openScannerFlow({
       revokePreviewUrl();
       localBlobUrl = URL.createObjectURL(compressedBlob);
 
-      renderProgress(1);
+      renderProgress(1, localBlobUrl);
       const formData = new FormData();
       formData.append("file", compressedBlob, "comprobante.jpg");
       formData.append("tipo_escaneo", tipoEscaneo);
@@ -151,7 +166,7 @@ export function openScannerFlow({
         body: formData,
       });
 
-      renderProgress(2);
+      renderProgress(2, localBlobUrl);
       setTimeout(() => renderEditablePreview(preview), 140);
     } catch (err) {
       renderCaptureGuide();
@@ -163,7 +178,6 @@ export function openScannerFlow({
     clearEl(stepContainer);
     const reviewSet = new Set(preview.campos_revisar || []);
 
-    // Foto de la tirilla flotando sobre cuna azul (blob URL local seguro)
     if (localBlobUrl) {
       stepContainer.appendChild(
         el("div", { class: "scanner-preview-hero" }, [

@@ -3,6 +3,18 @@
  * Todas las propiedades consumen design tokens de tokens.css.
  * ============================================================================ */
 
+:root {
+  --z-wedge: 0;
+  --glass-border-bottom: var(--glass-l1-border);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --shadow-glass: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+  --shadow-soft-raised: var(--shadow-glass-tactile);
+  --shadow-cta-glow: var(--shadow-cta-bevel);
+  --duration-fast: var(--dur-fast);
+  --brand-blue-start: var(--accent-blue);
+  --brand-blue-mid: var(--accent-blue-deep);
+}
+
 *,
 *::before,
 *::after {

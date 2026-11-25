@@ -1,46 +1,35 @@
 
 # Style Guide Visual - KoraFin
 
-**Versión**: 1.0 (Aprobada)
+**Versión**: 3.0 (Dark Glassmorphism Fintech — Modo Oscuro Exclusivo)
 **Endpoint**: `/styleguide` (solo `APP_ENV=development`)
-**Archivos**: `tokens.css`, `components.css`, `glass.css`, `styleguide.css`
+**Archivos**: `tokens.css`, `glass.css`, `components.css`, `styleguide.css`
 
 ---
 
-## Identidad visual
+## Identidad visual (100 % Dark Mode nativo)
 
-### Paleta principal (Modo Oscuro - identidad)
-- **Canvas**: `#141A26` → `#1C2434` (gradiente 160°)
-- **Superficie elevada**: `#222B3D` (Soft UI)
-- **Superficie hundida**: `#121824` (inputs, tabs)
-- **Azul eléctrico (marca/acciones)**: `#3BA6FF` → `#1F5BFF` → `#3B3FE0`
-  - CTA: `linear-gradient(135deg, #1E66FF, #1F5BFF, #3B3FE0)` (contraste AA ≥ 4.5:1)
-  - Mosaico activo: `linear-gradient(145deg, #3BA6FF, #1F5BFF, #3B3FE0)`
-  - Cuña decorativa: `linear-gradient(135deg, #3BA6FF, #1F5BFF, #3B3FE0)`
-
-### Estados semánticos (solo para significado, nunca decoración)
-- **Emerald/Ingreso/Ahorro/Mejor precio**: `#10B981` / `rgba(16,185,129,0.16)` soft
-- **Amber/Aviso 80%/Por revisar**: `#F59E0B` / `rgba(245,158,11,0.16)` soft
-- **Danger/Excedido 100%/Alerta crítica**: `#EF4444` / `rgba(239,68,68,0.18)` soft
-
-### Modo Claro (variante `data-theme="light"` o `prefers-color-scheme: light`)
-- Canvas: `#E9EEF7` → `#F4F7FC`
-- Superficie: `#F5F8FE` / `#DCE4F2`
-- Texto primario: `#0F172A`
-- Azul acento: `#1449C4`
-- Cristales: blancos semi-transparentes
+### Superficies y Malla Ambiental (Ambient Mesh)
+- **Fondo abisal (`--bg-base`)**: `#070B14`
+- **Superficie elevada (`--bg-elevated`)**: `#0F172A`
+- **Ambient Mesh**: 3 orbes radiales difuminados (`filter: blur(90px)`) en `#2563EB`, `#0EA5E9` y `#1E1B4B` con animación lenta (`20s`) y overlay SVG de ruido (`opacity: 0.025`).
+- **Paleta semántica Fintech**:
+  - **Azul eléctrico (marca / CTA 3D bevel)**: `#3B82F6` / `#2563EB` (glow: `rgba(59, 130, 246, 0.38)`)
+  - **Emerald / Ingreso / Ahorro / Mejor precio**: `#10B981` / `rgba(16, 185, 129, 0.14)` soft
+  - **Amber / Aviso 80 % / Gasto Hormiga**: `#F59E0B` / `rgba(245, 158, 11, 0.14)` soft
+  - **Danger / Excedido 100 % / Error**: `#EF4444` / `rgba(239, 68, 68, 0.14)` soft
 
 ---
 
 ## Tipografía
 
-- **Fuente**: Plus Jakarta Sans (400, 600, 700) - `font-display: swap`
+- **Display**: `Plus Jakarta Sans` (600, 700, 800) - `font-display: swap` locales (`font-src 'self'`)
+- **Body y Tabular Numerals**: `Inter` (400, 500, 600, 700) con `font-variant-numeric: tabular-nums` y `font-feature-settings: "tnum" 1`
 - **Jerarquía**:
-  - Hero: `clamp(1.75rem, 5vw, 2.35rem)` / 700 / -0.03em
+  - Hero: `clamp(1.75rem, 5vw, 2.35rem)` / 700 / `-0.03em`
   - Título: `1.375rem` / 700
   - Base: `1rem` / 400
-  - Numerales: `tabular-nums` + `font-variant-numeric: tabular-nums`
-  - Etiquetas: `0.75rem` / 600 / uppercase / 0.04em letter-spacing
+  - Etiquetas: `0.75rem` / 600 / uppercase / `0.04em` letter-spacing
 
 ---
 
@@ -141,13 +130,13 @@
 
 ---
 
-## Checklist de aplicación a pantallas (v2)
+## Checklist de aplicación a pantallas (v3 Dark Glassmorphism)
 
 - [x] `index.html` carga `tokens.css` → `glass.css` → `components.css` (orden)
 - [x] `styleguide.html` carga `tokens.css` → `styleguide.css` (`.sg-logo-tile` con `flex-shrink: 0`)
-- [x] Modo claro completo (`data-theme="light"` en `<html>`) y responsive 320 px a >= 768 px
+- [x] Modo Oscuro Exclusivo (`data-theme="dark"` en `<html>`), cero toggles de tema claro y responsive 320 px a >= 768 px
+- [x] Iconografía SVG pura (Lucide sprite `stroke-width="1.75"` + `applyCategoryTint` 15 %), cero emojis
 - [x] `prefers-reduced-motion` y pausa en pestaña oculta (`is-tab-hidden`)
-- [x] Objetivos táctiles >= 44 px verificados en 320 px, 390 px y 1024 px
-- [x] Máx 3 `backdrop-filter` simultáneos en móvil
-- [x] Service Worker `CACHE_VERSION` actualizado (`korafin-shell-v6`, `chart.umd.min.js` en cache runtime bajo demanda)
-- [x] Evaluacion visual y de rendimiento documentada en [`AUDITORIA_DISENO.md`](AUDITORIA_DISENO.md)
+- [x] Objetivos táctiles >= 44 px verificados en 390 x 844 (`scrollWidth <= innerWidth`)
+- [x] Service Worker `CACHE_VERSION` actualizado (`korafin-shell-v7`, fuentes `Inter` y `Plus Jakarta Sans` locales precacheadas)
+- [x] Evaluación visual y de rendimiento documentada en [`AUDITORIA_DISENO.md`](AUDITORIA_DISENO.md)

@@ -1,8 +1,8 @@
 /* Service Worker de KoraFin v6: precachea shell estatico versionado (sin Chart.js para no frenar LCP).
  * NUNCA cachea respuestas /api/*, tokens ni URLs firmadas de comprobantes. */
 
-const CACHE_VERSION = "korafin-shell-v6";
-const RUNTIME_CACHE = "korafin-runtime-v6";
+const CACHE_VERSION = "korafin-shell-v7";
+const RUNTIME_CACHE = "korafin-runtime-v7";
 const SHELL_ASSETS = [
   "/",
   "/manifest.webmanifest",
@@ -22,6 +22,10 @@ const SHELL_ASSETS = [
   "/static/vendor/fonts/plus-jakarta-sans-latin-400.woff2",
   "/static/vendor/fonts/plus-jakarta-sans-latin-600.woff2",
   "/static/vendor/fonts/plus-jakarta-sans-latin-700.woff2",
+  "/static/vendor/fonts/inter-latin-400.woff2",
+  "/static/vendor/fonts/inter-latin-500.woff2",
+  "/static/vendor/fonts/inter-latin-600.woff2",
+  "/static/vendor/fonts/inter-latin-700.woff2",
   "/static/js/dom.js",
   "/static/js/auth.js",
   "/static/js/sheets.js",

@@ -18,23 +18,15 @@ KoraFin resuelve el desorden cotidiano de microgastos, facturas en papel y captu
 
 ---
 
-## Galería de capturas (Modo Demo con datos ficticios)
+## Galería de capturas (Dark Glassmorphism nativo en Modo Demo)
 
-### Modo oscuro (principal)
-
-| Bienvenida y Ley 1581 | Inicio y disponible del mes | Menú rápido radial (FAB) | Escáner IA con preview |
+| Bienvenida y Ley 1581 | Inicio y disponible del mes | Menú de acción rápida (FAB) | Escáner IA con preview |
 | :---: | :---: | :---: | :---: |
-| ![Pantalla de bienvenida KoraFin con onboarding de tres pasos, consentimiento Habeas Data y botón de acceso con Google](docs/screenshots/bienvenida.webp) | ![Dashboard principal KoraFin con anillo de presupuesto al 86 por ciento, saldo disponible en COP y gráficas de tendencia](docs/screenshots/inicio.webp) | ![Menú radial del botón central con accesos a escáner de factura, pantallazo Nequi y gasto rápido](docs/screenshots/fab-radial.webp) | ![Previsualización editable tras escaneo IA mostrando miniatura flotante de tirilla sintética y campos resaltados para revisión](docs/screenshots/escaner-preview.webp) |
+| ![Pantalla de bienvenida KoraFin en modo oscuro abisal con onboarding de tres pasos y consentimiento Habeas Data](docs/screenshots/bienvenida.webp) | ![Dashboard principal KoraFin con saldo disponible en COP, Nequi vs Efectivo, gastos hormiga y barra global animada](docs/screenshots/inicio.webp) | ![Menú de acción rápida con tarjetas táctiles para escanear factura física, comprobante Nequi y gasto manual](docs/screenshots/fab-radial.webp) | ![Previsualización editable tras escaneo IA mostrando miniatura de tirilla sintética y campos por revisar](docs/screenshots/escaner-preview.webp) |
 
-| Lista de mercado | Categorías y gráficas | Cuenta y Habeas Data |
-| :---: | :---: | :---: |
-| ![Lista de mercado quincenal con total estimado, barra de meta y tarjetas con control de cantidad](docs/screenshots/mercado.webp) | ![Gráficas analíticas locales de distribución por categoría y evolución diaria en pesos colombianos](docs/screenshots/categorias-graficas.webp) | ![Panel de cuenta y privacidad con exportación Excel, descarga JSON, cierre global de sesiones y borrado definitivo](docs/screenshots/cuenta.webp) |
-
-### Variante en modo claro
-
-| Inicio (claro) | Escáner preview (claro) | Lista de mercado (claro) |
-| :---: | :---: | :---: |
-| ![Dashboard principal KoraFin en tema claro con cuñas azules y tarjetas translúcidas](docs/screenshots/inicio-claro.webp) | ![Previsualización de comprobante en tema claro destacando campo por revisar en ámbar](docs/screenshots/escaner-preview-claro.webp) | ![Lista de mercado en tema claro con indicadores de mejor precio](docs/screenshots/mercado-claro.webp) |
+| Lista de mercado | Comparador híbrido | Categorías y gráficas | Cuenta y Habeas Data |
+| :---: | :---: | :---: | :---: |
+| ![Lista de mercado con barra fija del total estimado en carrito y controles táctiles](docs/screenshots/mercado.webp) | ![Comparador de precios destacando mejor precio frente a historial propio y tiendas](docs/screenshots/comparador.webp) | ![Gráficas analíticas locales de distribución por categoría y evolución diaria en pesos colombianos](docs/screenshots/categorias-graficas.webp) | ![Panel de cuenta y privacidad con exportación Excel, descarga JSON, cierre global de sesiones y borrado definitivo](docs/screenshots/cuenta.webp) |
 
 ---
 

@@ -1,4 +1,4 @@
-/* Modulo B: Lista de mercado con tarjetas salientes, steppers azules y comparador hibrido. */
+/* Modulo B: Comparador de Mercado Dark Glass, barra flotante del carrito en tiempo real y badges Mejor Precio. */
 
 import { clearEl, el, formatCOP, svgIcon } from "./dom.js";
 
@@ -6,7 +6,7 @@ const STORE_LABELS = {
   exito: "Exito",
   jumbo: "Jumbo",
   olimpica: "Olimpica",
-  historial_propio: "Historial propio",
+  historial_propio: "Tu factura (D1/Ara)",
   manual: "Manual",
 };
 
@@ -43,7 +43,7 @@ export class MercadoViewController {
     } catch (err) {
       clearEl(this.container);
       this.container.appendChild(
-        el("div", { class: "soft-surface section-card state-box" }, [
+        el("div", { class: "glass-surface section-card state-box" }, [
           svgIcon("alert-triangle", "icon-lg"),
           el("p", { class: "brand-subtitle", text: err.message || "Error al cargar listas." }),
           el(
@@ -73,7 +73,7 @@ export class MercadoViewController {
               this.render();
             },
           },
-          [svgIcon("shopping-cart", "icon-sm"), el("span", { text: lst.nombre })]
+          [svgIcon("shopping-bag", "icon-sm"), el("span", { text: lst.nombre })]
         )
       );
     });
@@ -91,7 +91,7 @@ export class MercadoViewController {
 
     if (!active) {
       this.container.appendChild(
-        el("div", { class: "soft-surface section-card state-box" }, [
+        el("div", { class: "glass-surface section-card state-box" }, [
           el("img", { src: "/static/assets/empty-market.svg", alt: "", class: "empty-illustration", "aria-hidden": "true" }),
           el("strong", { text: "Crea tu primera lista de mercado" }),
           el("p", {
@@ -117,11 +117,11 @@ export class MercadoViewController {
     const progressBar = el("div", { class: "progress-track" }, [el("div", { class: fillClass })]);
     progressBar.firstChild.style.width = `${pct}%`;
 
-    const summaryCard = el("article", { class: "soft-surface section-card" }, [
+    const summaryCard = el("article", { class: "glass-hero section-card stagger-item" }, [
       el("div", { class: "section-header" }, [
         el("h2", { class: "section-title", text: active.nombre }),
         el("span", {
-          class: "field-label",
+          class: "field-label tabular-nums",
           text: `${active.items_en_carrito || 0}/${active.total_items || 0} en carrito`,
         }),
       ]),
@@ -151,7 +151,7 @@ export class MercadoViewController {
             class: "btn btn-primary btn-sm",
             onClick: () => this.openComparatorSheet({ initialQuery: "" }),
           },
-          [svgIcon("sparkles", "icon-sm"), el("span", { text: "Comparar precio" })]
+          [svgIcon("search", "icon-sm"), el("span", { text: "Comparar precio" })]
         ),
         el(
           "button",
@@ -165,12 +165,13 @@ export class MercadoViewController {
       ]),
     ]);
 
-    const itemsCard = el("article", { class: "soft-surface section-card" }, [
+    const itemsCard = el("article", { class: "glass-surface section-card stagger-item" }, [
       el("div", { class: "section-header" }, [
         el("h3", { class: "section-title", text: "Productos en la lista" }),
         el("span", { class: "field-label", text: "Toca check para carrito" }),
       ]),
     ]);
+    itemsCard.style.setProperty("--stagger-i", "1");
 
     const itemsWrap = el("div", { class: "expense-list" });
     const items = active.items || [];
@@ -189,8 +190,21 @@ export class MercadoViewController {
     }
     itemsCard.appendChild(itemsWrap);
 
-    const layoutWrap = el("div", { class: "form-grid desktop-split" }, [summaryCard, itemsCard]);
+    const cartBar = el("div", { class: "mercado-cart-bar stagger-item", role: "status", "aria-live": "polite" }, [
+      el("div", {}, [
+        el("div", { class: "field-label", text: "Total estimado del carrito" }),
+        el("div", { class: "mercado-metric-val tabular-nums", text: formatCOP(active.total_en_carrito) }),
+      ]),
+      el("div", { class: "expense-right" }, [
+        el("div", { class: "field-label", text: "Lista completa" }),
+        el("div", { class: "expense-amount tabular-nums", text: formatCOP(active.total_estimado) }),
+      ]),
+    ]);
+
+    const itemsColumn = el("div", { class: "form-grid" }, [cartBar, itemsCard]);
+    const layoutWrap = el("div", { class: "form-grid desktop-split" }, [summaryCard, itemsColumn]);
     this.container.appendChild(layoutWrap);
+
     if (this.onSyncPrivacy) {
       this.onSyncPrivacy();
     }
@@ -201,11 +215,11 @@ export class MercadoViewController {
       ? el("img", {
           src: item.imagen_url,
           alt: item.nombre_producto,
-          class: "product-thumb-protruding",
+          class: "product-thumb-rounded",
           loading: "lazy",
           referrerpolicy: "no-referrer",
         })
-      : el("div", { class: "product-thumb-placeholder" }, [svgIcon("shopping-cart")]);
+      : el("div", { class: "product-thumb-placeholder" }, [svgIcon("shopping-bag")]);
 
     const cartBtn = el(
       "button",
@@ -237,7 +251,7 @@ export class MercadoViewController {
           thumb,
           el("div", { class: "expense-meta" }, [
             isBestSource
-              ? el("span", { class: "badge-best-price" }, [svgIcon("check-circle-2", "icon-sm"), el("span", { text: "Mejor precio" })])
+              ? el("span", { class: "badge-best-price" }, [svgIcon("award", "icon-sm"), el("span", { text: "Mejor Precio" })])
               : null,
             el("div", { class: "expense-merchant", text: item.nombre_producto }),
             el("div", {
@@ -291,7 +305,7 @@ export class MercadoViewController {
                   targetItemId: item.id,
                 }),
             },
-            [svgIcon("sparkles", "icon-sm"), el("span", { text: "Comparar" })]
+            [svgIcon("search", "icon-sm"), el("span", { text: "Comparar" })]
           ),
           cartBtn,
           el(
@@ -457,7 +471,7 @@ export class MercadoViewController {
       value: initialQuery,
     });
     const searchBtn = el("button", { type: "submit", class: "btn btn-primary btn-sm" }, [
-      svgIcon("sparkles", "icon-sm"),
+      svgIcon("search", "icon-sm"),
       el("span", { text: "Buscar" }),
     ]);
 
@@ -510,16 +524,17 @@ export class MercadoViewController {
         }
 
         ofertas.forEach((offer, idx) => {
+          const isHistory = offer.fuente === "historial_propio";
           const imgNode = offer.imagen_url
             ? el("img", {
                 src: offer.imagen_url,
                 alt: offer.nombre,
-                class: "product-thumb-protruding",
+                class: "product-thumb-rounded",
                 loading: "lazy",
                 referrerpolicy: "no-referrer",
               })
-            : el("div", { class: "expense-icon-badge" }, [
-                svgIcon(offer.fuente === "historial_propio" ? "receipt" : "shopping-cart"),
+            : el("div", { class: "product-thumb-placeholder" }, [
+                svgIcon(isHistory ? "receipt" : "shopping-bag"),
               ]);
 
           const chooseBtn = el(
@@ -573,17 +588,21 @@ export class MercadoViewController {
             [el("span", { text: "Elegir" })]
           );
 
+          const sourceLabel = isHistory
+            ? `Ultimo precio en factura (${offer.tienda_etiqueta})`
+            : `Tienda online · ${offer.tienda_etiqueta}`;
+
           const card = el("div", { class: `offer-card stagger-item ${offer.es_mejor_precio ? "offer-card--best" : ""}` }, [
             el("div", { class: "expense-left" }, [
               imgNode,
               el("div", { class: "expense-meta" }, [
                 el("div", { class: "expense-merchant", text: offer.nombre }),
                 el("div", { class: "expense-sub" }, [
-                  el("span", { text: `${offer.tienda_etiqueta} · ${offer.presentacion}` }),
+                  el("span", { text: `${sourceLabel} · ${offer.presentacion}` }),
                   offer.es_mejor_precio
                     ? el("span", { class: "badge-best-price" }, [
-                        svgIcon("check-circle-2", "icon-sm"),
-                        el("span", { text: "Mejor precio" }),
+                        svgIcon("award", "icon-sm"),
+                        el("span", { text: "Mejor Precio" }),
                       ])
                     : null,
                 ]),
@@ -627,7 +646,7 @@ export class MercadoViewController {
       ]
     );
 
-    this.sheets.open({ title: "Comparador hibrido (COP)", content: form });
+    this.sheets.open({ title: "Comparador de precios (COP)", content: form });
     if (initialQuery.trim().length >= 2) {
       runSearch(initialQuery);
     }

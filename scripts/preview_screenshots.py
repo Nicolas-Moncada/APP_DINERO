@@ -72,9 +72,8 @@ def _capture_device_theme(
         device_scale_factor=scale,
         is_mobile=True,
         has_touch=True,
-        color_scheme="dark" if theme == "dark" else "light",
+        color_scheme="dark",
     )
-    context.add_init_script(f"localStorage.setItem('korafin_theme', '{theme}');")
     page: Page = context.new_page()
 
     # Captura del style guide antes de cualquier interacción
@@ -209,7 +208,7 @@ def main() -> int:
             browser = _launch_browser(pw)
             try:
                 for dev_name, vp, scale in devices:
-                    for theme in ("light", "dark"):
+                    for theme in ("dark",):
                         all_files.extend(
                             _capture_device_theme(
                                 browser,

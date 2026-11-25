@@ -1,4 +1,4 @@
-/* Utilidades seguras de DOM (prohibido innerHTML con datos dinamicos) y formato COP. */
+/* Utilidades seguras de DOM (prohibido innerHTML con datos dinamicos), tintado y formato COP. */
 
 const COP_FORMATTER = new Intl.NumberFormat("es-CO", {
   style: "currency",
@@ -88,6 +88,36 @@ export function svgIcon(name, extraClass = "") {
   use.setAttribute("href", `/static/vendor/lucide-sprite.svg#icon-${safeName}`);
   svg.appendChild(use);
   return svg;
+}
+
+export function applyCategoryTint(node, hexColor = "#3B82F6") {
+  const safeHex = /^#[0-9A-Fa-f]{6}$/.test(String(hexColor || "").trim())
+    ? String(hexColor).trim()
+    : "#3B82F6";
+  const r = parseInt(safeHex.slice(1, 3), 16);
+  const g = parseInt(safeHex.slice(3, 5), 16);
+  const b = parseInt(safeHex.slice(5, 7), 16);
+  node.style.backgroundColor = `rgba(${r}, ${g}, ${b}, 0.15)`;
+  node.style.borderColor = `rgba(${r}, ${g}, ${b}, 0.34)`;
+  node.style.color = safeHex;
+}
+
+export function createPaymentBadge(metodo, ultimos4 = null) {
+  const method = String(metodo || "otro").toLowerCase();
+  const iconName =
+    method === "nequi"
+      ? "smartphone"
+      : method === "efectivo"
+      ? "banknote"
+      : method === "tarjeta"
+      ? "credit-card"
+      : "receipt";
+  const label = ultimos4 ? `${method.toUpperCase()} ···${ultimos4}` : method.toUpperCase();
+  return el(
+    "span",
+    { class: `pay-badge ${method === "nequi" ? "pay-badge--nequi" : ""}` },
+    [svgIcon(iconName, "icon-sm"), el("span", { text: label })]
+  );
 }
 
 export function generateIdempotencyKey() {

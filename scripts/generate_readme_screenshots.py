@@ -1,4 +1,4 @@
-"""Genera capturas WebP optimizadas para README.md usando MODO DEMO y datos ficticios.
+"""Genera capturas WebP optimizadas para README.md en Dark Glassmorphism usando MODO DEMO.
 
 Uso:
     python scripts/generate_readme_screenshots.py
@@ -70,33 +70,25 @@ def _save_webp_optimized(png_bytes: bytes, dest: Path, max_bytes: int = 240_000)
 
 def _capture_flows(browser, base_url: str) -> list[tuple[str, int]]:
     saved: list[tuple[str, int]] = []
-    viewport = {"width": 390, "height": 844}
-
-    def new_ctx(theme: str):
-        ctx = browser.new_context(
-            viewport=viewport,
-            device_scale_factor=2,
-            is_mobile=True,
-            has_touch=True,
-            color_scheme=theme,
-        )
-        ctx.add_init_script(f"localStorage.setItem('korafin_theme', '{theme}');")
-        return ctx
-
-    # --- MODO OSCURO (principal: 8 pantallas) ---
-    ctx_dark = new_ctx("dark")
+    ctx = browser.new_context(
+        viewport={"width": 390, "height": 844},
+        device_scale_factor=2,
+        is_mobile=True,
+        has_touch=True,
+        color_scheme="dark",
+    )
     try:
-        page = ctx_dark.new_page()
+        page = ctx.new_page()
         page.goto(base_url, wait_until="networkidle")
         page.wait_for_selector("#view-authenticated:not(.hidden)", timeout=10000)
         page.wait_for_selector(".expense-row", timeout=10000)
-        page.wait_for_timeout(450)
+        page.wait_for_timeout(650)
         saved.append(("inicio.webp", _save_webp_optimized(page.screenshot(full_page=False), OUT_DIR / "inicio.webp")))
 
-        # FAB radial
+        # FAB menu (3 tarjetas tactiles grandes)
         page.click("#btn-fab")
         page.wait_for_selector("#fab-radial.is-open", timeout=5000)
-        page.wait_for_timeout(280)
+        page.wait_for_timeout(300)
         saved.append(("fab-radial.webp", _save_webp_optimized(page.screenshot(full_page=False), OUT_DIR / "fab-radial.webp")))
 
         # Escaner preview con factura sintetica
@@ -106,7 +98,7 @@ def _capture_flows(browser, base_url: str) -> list[tuple[str, int]]:
             demo_img = Path(tmpdir) / "factura_demo.jpg"
             img = Image.new("RGB", (600, 760), (245, 247, 250))
             draw = ImageDraw.Draw(img)
-            draw.rectangle([20, 20, 580, 740], outline=(31, 91, 255), width=4)
+            draw.rectangle([20, 20, 580, 740], outline=(59, 130, 246), width=4)
             draw.text((44, 64), "SUPERMERCADO ARA BOGOTA (DEMO)", fill=(15, 23, 42))
             draw.text((44, 140), "Arroz 1kg x2         $ 9.800", fill=(15, 23, 42))
             draw.text((44, 196), "Leche Entera 1L      $ 4.500", fill=(15, 23, 42))
@@ -120,26 +112,36 @@ def _capture_flows(browser, base_url: str) -> list[tuple[str, int]]:
         page.click("#btn-sheet-close")
         page.wait_for_timeout(250)
 
-        # Mercado + comparador
+        # Mercado + Comparador hibrido
         page.click('.dock-tab[data-tab="mercado"]')
         page.wait_for_selector(".market-item-row", timeout=8000)
         page.wait_for_timeout(400)
         saved.append(("mercado.webp", _save_webp_optimized(page.screenshot(full_page=False), OUT_DIR / "mercado.webp")))
 
-        # Categorias con graficas (desplazando hasta #chart-categories para activar IntersectionObserver)
+        page.click('#tab-mercado button:has-text("Comparar precio")')
+        page.wait_for_selector("#sheet-backdrop:not(.hidden)", timeout=5000)
+        page.fill('#sheet-body input[type="search"]', "leche")
+        page.click('#sheet-body button[type="submit"]')
+        page.wait_for_selector(".offer-card--best", timeout=8000)
+        page.wait_for_timeout(700)
+        saved.append(("comparador.webp", _save_webp_optimized(page.screenshot(full_page=False), OUT_DIR / "comparador.webp")))
+        page.click("#btn-sheet-close")
+        page.wait_for_timeout(250)
+
+        # Categorias con graficas
         page.click('.dock-tab[data-tab="categorias"]')
         page.wait_for_selector("#chart-categories", timeout=8000)
         page.locator("#chart-categories").scroll_into_view_if_needed()
-        page.wait_for_timeout(850)
+        page.wait_for_timeout(750)
         saved.append(("categorias-graficas.webp", _save_webp_optimized(page.screenshot(full_page=False), OUT_DIR / "categorias-graficas.webp")))
 
         # Cuenta y Habeas Data
         page.click('.dock-tab[data-tab="cuenta"]')
         page.wait_for_selector('#tab-cuenta:not(.hidden)', timeout=5000)
-        page.wait_for_timeout(350)
+        page.wait_for_timeout(300)
         saved.append(("cuenta.webp", _save_webp_optimized(page.screenshot(full_page=False), OUT_DIR / "cuenta.webp")))
 
-        # Bienvenida (cerrando toast si aparece para toma limpia del onboarding)
+        # Bienvenida
         page.click("#btn-logout-local")
         page.wait_for_selector("#view-auth:not(.hidden)", timeout=5000)
         page.wait_for_timeout(250)
@@ -149,50 +151,16 @@ def _capture_flows(browser, base_url: str) -> list[tuple[str, int]]:
             page.wait_for_timeout(250)
         saved.append(("bienvenida.webp", _save_webp_optimized(page.screenshot(full_page=False), OUT_DIR / "bienvenida.webp")))
     finally:
-        ctx_dark.close()
-
-    # --- MODO CLARO (3 pantallas clave) ---
-    ctx_light = new_ctx("light")
-    try:
-        page = ctx_light.new_page()
-        page.goto(base_url, wait_until="networkidle")
-        page.wait_for_selector("#view-authenticated:not(.hidden)", timeout=10000)
-        page.wait_for_selector(".expense-row", timeout=10000)
-        page.wait_for_timeout(450)
-        saved.append(("inicio-claro.webp", _save_webp_optimized(page.screenshot(full_page=False), OUT_DIR / "inicio-claro.webp")))
-
-        page.click("#btn-fab")
-        page.wait_for_selector("#fab-radial.is-open", timeout=5000)
-        page.click('[data-action="scan-factura"]')
-        page.wait_for_selector("#sheet-backdrop:not(.hidden)", timeout=5000)
-        with tempfile.TemporaryDirectory() as tmpdir:
-            demo_img = Path(tmpdir) / "factura_demo_light.jpg"
-            img = Image.new("RGB", (600, 760), (245, 247, 250))
-            draw = ImageDraw.Draw(img)
-            draw.rectangle([20, 20, 580, 740], outline=(31, 91, 255), width=4)
-            draw.text((44, 64), "SUPERMERCADO ARA BOGOTA (DEMO)", fill=(15, 23, 42))
-            draw.text((44, 260), "TOTAL COP            $32.400", fill=(15, 23, 42))
-            img.save(demo_img, format="JPEG", quality=88)
-
-            page.set_input_files('#sheet-body input[type="file"]', str(demo_img))
-            page.wait_for_selector('#sheet-body button[type="submit"]', timeout=10000)
-            page.wait_for_timeout(350)
-            saved.append(("escaner-preview-claro.webp", _save_webp_optimized(page.screenshot(full_page=False), OUT_DIR / "escaner-preview-claro.webp")))
-        page.click("#btn-sheet-close")
-        page.wait_for_timeout(250)
-
-        page.click('.dock-tab[data-tab="mercado"]')
-        page.wait_for_selector(".market-item-row", timeout=8000)
-        page.wait_for_timeout(400)
-        saved.append(("mercado-claro.webp", _save_webp_optimized(page.screenshot(full_page=False), OUT_DIR / "mercado-claro.webp")))
-    finally:
-        ctx_light.close()
+        ctx.close()
 
     return saved
 
 
 def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for old_light in OUT_DIR.glob("*-claro.webp"):
+        old_light.unlink(missing_ok=True)
+
     port = _find_free_port()
     base_url = f"http://127.0.0.1:{port}"
     env = os.environ.copy()
