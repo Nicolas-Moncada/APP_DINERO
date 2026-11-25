@@ -211,6 +211,15 @@ tests/               # Pruebas unitarias, aislamiento RLS, SSRF, XSS/Excel y seg
 
 ---
 
+## Despliegue y documentación adicional
+
+- Guía completa paso a paso (variables, Google OAuth, Render, checklist 100 % y pruebas reales): [`docs/GUIA_INSTALACION.md`](docs/GUIA_INSTALACION.md)
+- Seguridad y rotación de claves: [`docs/SECURITY.md`](docs/SECURITY.md) y [`docs/KEY_ROTATION.md`](docs/KEY_ROTATION.md)
+- Privacidad (Ley 1581 de 2012): [`docs/DATA_POLICY.md`](docs/DATA_POLICY.md)
+- Despliegue técnico y sistema visual: [`docs/DEPLOY.md`](docs/DEPLOY.md) y [`docs/STYLE_GUIDE.md`](docs/STYLE_GUIDE.md)
+
+---
+
 ## Limitaciones actuales y hoja de ruta
 
 - **Comparador de tiendas**: los adaptadores en vivo hacia Éxito, Jumbo y Olímpica permanecen desactivados (`ENABLE_LIVE_STORE_ADAPTERS=false`) hasta contar con autorización formal o API oficial conforme a sus términos de uso; mientras tanto compara contra tu historial propio de precios.
